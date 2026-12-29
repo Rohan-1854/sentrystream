@@ -1,7 +1,7 @@
 """Analyse several video streams live, sharing one model.
 
     python inference/streams.py --streams 1 2 4 --frames 240      # measure
-    python inference/streams.py --clips intersection crossing      # just run them
+    python inference/streams.py --clips kerala-road punjab-road     # just run them
 
 A stream keeps up when its lag stays small and steady. If the laptop is too slow the
 lag grows with every frame, so the last lag matters more than the average.
@@ -65,7 +65,7 @@ def run(jobs: list[tuple[str, Path]], detector: BatchingDetector, kafka: str, fr
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--clips", nargs="+", default=["busy-intersection", "intersection", "crossing", "roundabout"])
+    parser.add_argument("--clips", nargs="+", default=["kerala-road", "punjab-road", "lake-highway", "bengaluru-jam"])
     parser.add_argument("--streams", nargs="+", type=int, help="measure with this many streams at once")
     parser.add_argument("--frames", type=int, help="stop each stream after this many frames")
     parser.add_argument("--stride", type=int, default=2, help="analyse every n-th frame")

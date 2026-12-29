@@ -2,7 +2,7 @@
 
 Needs the events service, Kafka and PostgreSQL running, plus saved detections.
 
-    python inference/kill_check.py --name busy-intersection
+    python inference/kill_check.py --name kerala-road
 """
 
 import argparse
@@ -55,7 +55,7 @@ def incidents(stream: str) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--name", default="busy-intersection")
+    parser.add_argument("--name", default="kerala-road")
     name = parser.parse_args().name
     stamp = int(time.time())
     calm, killed = f"calm-{stamp}", f"killed-{stamp}"

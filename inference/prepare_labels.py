@@ -2,7 +2,7 @@
 
     python inference/prepare_labels.py
 
-Writes data/labelling/images, data/labelling/labels (YOLO format) and labels.txt.
+Writes data/labelling-india/images and data/labelling-india/labels (YOLO format, with labels.txt).
 Frames are spread evenly, because neighbouring frames are almost identical. Existing
 labels are never overwritten, so hand corrections are safe.
 """
@@ -13,16 +13,17 @@ from pathlib import Path
 
 import cv2
 
-from sentry.tracker import Detection, IouTracker
+from sentry.classes import NAMES, join_riders
+from sentry.tracker import VISDRONE_GROUPS, Detection, IouTracker
 
-# Crowded clips get fewer frames. The roundabout is left out: about 240 boxes per frame.
-FRAMES = {"crossing": 75, "busy-intersection": 55, "intersection": 20}
+# Crowded clips get fewer frames: one town-road frame holds about 150 objects.
+FRAMES = {"kerala-road": 40, "lake-highway": 15, "punjab-road": 5, "bengaluru-jam": 3, "town-road": 1}
 SURE = 0.3
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, default=Path("data/labelling"))
+    parser.add_argument("--out", type=Path, default=Path("data/labelling-india"))
     parser.add_argument("--clips", nargs="+", choices=FRAMES, default=list(FRAMES))
     args = parser.parse_args()
     out = args.out
@@ -30,7 +31,7 @@ def main() -> None:
         raise SystemExit(f"{out} already has labels; move them away first")
     for name in ("images", "labels"):
         (out / name).mkdir(parents=True, exist_ok=True)
-    clean = IouTracker(groups={3: 3, 4: 3})
+    clean = IouTracker(groups=VISDRONE_GROUPS)
     for clip in args.clips:
         count = FRAMES[clip]
         data = json.loads(Path(f"data/detections/{clip}.json").read_text(encoding="utf-8"))
@@ -45,7 +46,7 @@ def main() -> None:
             if index not in wanted:
                 continue
             height, width = image.shape[:2]
-            found = clean._without_doubles([Detection(tuple(r[:4]), r[4], r[5]) for r in rows if r[5] >= SURE])
+            found = join_riders(clean._without_doubles([Detection(tuple(r[:4]), r[4], r[5]) for r in rows if r[5] >= SURE]))
             lines = []
             for d in found:
                 x1, y1, x2, y2 = d.box
@@ -57,8 +58,7 @@ def main() -> None:
             boxes += len(lines)
         capture.release()
         print(f"{clip}: {len(wanted)} frames, {boxes} boxes to check")
-    names = data["names"]
-    (out / "labels.txt").write_text("\n".join(names[k] for k in sorted(names, key=int)) + "\n", encoding="utf-8")
+    (out / "labels" / "labels.txt").write_text("\n".join(NAMES.values()) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

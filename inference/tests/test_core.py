@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from audit_dataset import audit, check_label
+from sentry.classes import join_riders
 from sentry.detector import BatchingDetector, Detector, add_large
 from sentry.tracker import Detection, IouTracker, iou
 
@@ -124,3 +125,11 @@ def test_low_resolution_look_only_adds_large_objects():
     elsewhere = Detection((90, 90, 95, 95), 3, 0.8)
     car, speck = Detection((0, 0, 50, 50), 4, 0.7), Detection((60, 60, 62, 62), 3, 0.9)
     assert add_large([wheel, person, elsewhere], [car, speck], 100 * 100) == [person, elsewhere, car]
+
+
+def test_rider_and_bike_become_one_box():
+    bike, rider = Detection((10, 20, 20, 40), 9, 0.7), Detection((11, 10, 19, 32), 1, 0.6)
+    walker, auto = Detection((60, 10, 66, 30), 1, 0.8), Detection((80, 0, 99, 20), 6, 0.5)
+    assert sorted((d.cls, d.box) for d in join_riders([bike, rider, walker, auto])) == [
+        (0, (60, 10, 66, 30)), (7, (80, 0, 99, 20)), (9, (10, 10, 20, 40))
+    ]
