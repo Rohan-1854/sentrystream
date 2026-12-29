@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from audit_dataset import audit, check_label
-from sentry.detector import BatchingDetector, Detector
+from sentry.detector import BatchingDetector, Detector, add_large
 from sentry.tracker import Detection, IouTracker, iou
 
 
@@ -117,3 +117,10 @@ def test_batching_gives_each_stream_its_own_answer():
         shared.detect([np.array([-1])])
     assert shared.detect([np.array([7])])[0][0].box[0] == 7, "one bad batch must not stop the model"
     shared.close()
+
+
+def test_low_resolution_look_only_adds_large_objects():
+    wheel, person = Detection((10, 10, 20, 20), 3, 0.4), Detection((30, 30, 34, 40), 0, 0.6)
+    elsewhere = Detection((90, 90, 95, 95), 3, 0.8)
+    car, speck = Detection((0, 0, 50, 50), 4, 0.7), Detection((60, 60, 62, 62), 3, 0.9)
+    assert add_large([wheel, person, elsewhere], [car, speck], 100 * 100) == [person, elsewhere, car]

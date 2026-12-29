@@ -7,6 +7,7 @@ Frames are spread evenly, because neighbouring frames are almost identical. Exis
 labels are never overwritten, so hand corrections are safe.
 """
 
+import argparse
 import json
 from pathlib import Path
 
@@ -20,13 +21,18 @@ SURE = 0.3
 
 
 def main() -> None:
-    out = Path("data/labelling")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=Path("data/labelling"))
+    parser.add_argument("--clips", nargs="+", choices=FRAMES, default=list(FRAMES))
+    args = parser.parse_args()
+    out = args.out
     if any((out / "labels").glob("*.txt")):
         raise SystemExit(f"{out} already has labels; move them away first")
     for name in ("images", "labels"):
         (out / name).mkdir(parents=True, exist_ok=True)
     clean = IouTracker(groups={3: 3, 4: 3})
-    for clip, count in FRAMES.items():
+    for clip in args.clips:
+        count = FRAMES[clip]
         data = json.loads(Path(f"data/detections/{clip}.json").read_text(encoding="utf-8"))
         total = len(data["frames"])
         wanted = {round((i + 0.5) * total / count) for i in range(count)}

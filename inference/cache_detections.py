@@ -21,12 +21,15 @@ def main() -> None:
     parser.add_argument("--weights", required=True)
     parser.add_argument("--videos", type=Path, default=Path("data/videos"))
     parser.add_argument("--out", type=Path, default=Path("data/detections"))
+    parser.add_argument("--clips", nargs="+", help="only these videos, by name")
     parser.add_argument("--size", type=int, default=1280)
     parser.add_argument("--confidence", type=float, default=0.1)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     detector = YoloDetector(args.weights, args.size, confidence=args.confidence)
     for path in sorted(args.videos.glob("*.mp4")):
+        if args.clips and path.stem not in args.clips:
+            continue
         capture = cv2.VideoCapture(str(path))
         frames, started = [], time.monotonic()
         while True:

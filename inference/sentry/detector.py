@@ -10,7 +10,30 @@ from pathlib import Path
 
 import numpy as np
 
-from .tracker import Detection
+from .tracker import VISDRONE_GROUPS, Detection
+
+LARGE = 0.02  # share of the picture
+
+
+def add_large(fine: list[Detection], coarse: list[Detection], picture_area: float) -> list[Detection]:
+    """Add the large objects from a low-resolution look to the detections from a sharp one.
+
+    The model learned from distant objects, so a close car is only recognised once the
+    picture is shrunk. Similar boxes inside an added object are parts of it, or the same
+    object again, and are dropped.
+    """
+
+    def area(d: Detection) -> float:
+        return max(0.0, d.box[2] - d.box[0]) * max(0.0, d.box[3] - d.box[1])
+
+    def inside(small: Detection, big: Detection) -> bool:
+        width = min(small.box[2], big.box[2]) - max(small.box[0], big.box[0])
+        height = min(small.box[3], big.box[3]) - max(small.box[1], big.box[1])
+        same = VISDRONE_GROUPS.get(small.cls, small.cls) == VISDRONE_GROUPS.get(big.cls, big.cls)
+        return same and width > 0 and height > 0 and width * height >= 0.7 * area(small)
+
+    large = [d for d in coarse if area(d) >= LARGE * picture_area]
+    return [d for d in fine if not any(inside(d, big) for big in large)] + large
 
 
 class Detector(ABC):
@@ -22,18 +45,31 @@ class Detector(ABC):
 
 
 class YoloDetector(Detector):
-    """Runs a .pt, .onnx or .engine YOLO model through Ultralytics."""
+    """Runs a .pt, .onnx or .engine YOLO model through Ultralytics.
 
-    def __init__(self, weights: str, imgsz: int = 1280, confidence: float = 0.25, classes: list[int] | None = None):
+    `coarse` is the image size of a second, quick look for large objects; 0 turns it off.
+    """
+
+    def __init__(self, weights: str, imgsz: int = 1280, confidence: float = 0.25, classes: list[int] | None = None,
+                 coarse: int = 448):
         from ultralytics import YOLO
 
         self.model = YOLO(weights, task="detect")
         self.names = self.model.names
+        self.coarse = coarse
         self.options = {"imgsz": imgsz, "conf": confidence, "classes": classes, "verbose": False}
 
     def detect(self, frames: list[np.ndarray]) -> list[list[Detection]]:
+        fine = self._look(frames, self.options["imgsz"])
+        if not self.coarse:
+            return fine
+        coarse = self._look(frames, self.coarse)
+        return [add_large(f, c, frame.shape[0] * frame.shape[1])
+                for f, c, frame in zip(fine, coarse, frames, strict=True)]
+
+    def _look(self, frames: list[np.ndarray], size: int) -> list[list[Detection]]:
         output = []
-        for result in self.model.predict(frames, **self.options):
+        for result in self.model.predict(frames, **{**self.options, "imgsz": size}):
             boxes = result.boxes
             rows = zip(boxes.xyxy.tolist(), boxes.cls.tolist(), boxes.conf.tolist(), strict=True)
             output.append([Detection(tuple(box), int(cls), conf) for box, cls, conf in rows])
