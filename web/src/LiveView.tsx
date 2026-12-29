@@ -36,6 +36,15 @@ export const LiveView = memo(function LiveView({ stream, buffer, flagged, zones,
 
   useEffect(() => {
     let handle = 0;
+    let shown = 0; // time of the frame on screen; currentTime can already be ahead of it
+    let callback = 0;
+    const watched = video.current;
+    const onFrame = (_: number, info: VideoFrameCallbackMetadata) => {
+      shown = info.mediaTime;
+      callback = watched!.requestVideoFrameCallback(onFrame);
+    };
+    if (watched) callback = watched.requestVideoFrameCallback(onFrame);
+
     const draw = () => {
       handle = requestAnimationFrame(draw);
       const player = video.current;
@@ -85,7 +94,7 @@ export const LiveView = memo(function LiveView({ stream, buffer, flagged, zones,
         context.fillStyle = '#ffffff';
         for (const [x, y] of draft) { context.beginPath(); context.arc(x * width, y * height, 4, 0, 7); context.fill(); }
       }
-      const frame = fresh ? buffer.at(player.currentTime) : undefined;
+      const frame = fresh ? buffer.at(shown + 0.005) : undefined;
       for (const track of frame?.tracks ?? []) {
         const [x1, y1, x2, y2] = track.box;
         const alert = flagged.has(track.id);
@@ -96,7 +105,7 @@ export const LiveView = memo(function LiveView({ stream, buffer, flagged, zones,
       }
     };
     handle = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(handle);
+    return () => { cancelAnimationFrame(handle); watched?.cancelVideoFrameCallback(callback); };
   }, [buffer, flagged, zones, draft]);
 
   const addCorner = useCallback((event: MouseEvent<HTMLCanvasElement>) => {

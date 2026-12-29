@@ -23,12 +23,13 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--workers", type=int, default=1)  # validation starts twice as many more; each uses about 0.7 GB of RAM
+    parser.add_argument("--patience", type=int, default=100)  # the last, low learning-rate epochs often help
     parser.add_argument("--time-one-epoch", action="store_true")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
 
     if args.resume:
-        YOLO(RUNS / args.name / "weights" / "last.pt").train(resume=True, workers=args.workers)
+        YOLO(RUNS / args.name / "weights" / "last.pt").train(resume=True, workers=args.workers, patience=args.patience)
         return
 
     WEIGHTS.mkdir(parents=True, exist_ok=True)
@@ -42,7 +43,7 @@ def main() -> None:
         project=str(RUNS),
         name="timing" if args.time_one_epoch else args.name,
         exist_ok=args.time_one_epoch,
-        patience=15,
+        patience=args.patience,
         seed=0,
         plots=not args.time_one_epoch,
     )

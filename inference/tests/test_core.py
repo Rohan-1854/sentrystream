@@ -59,3 +59,37 @@ def test_audit_finds_corrupt_files_and_split_leaks(tmp_path):
     report = audit(tmp_path, classes=10, imgsz=640)
     assert report["cross_split_leaks"] == 1
     assert report["splits"]["val"]["problems"] == {"repeated_box": 1, "corrupt_image": 1}
+
+
+def test_similar_classes_share_a_track_and_the_surest_class_wins():
+    tracker = IouTracker(min_hits=1, groups={3: 3, 4: 3})
+    for cls, confidence in [(3, 0.9), (4, 0.3), (3, 0.8)]:
+        (track,) = tracker.update([Detection((0, 0, 10, 10), cls, confidence)])
+        assert (track.id, track.cls) == (1, 3)
+
+
+def test_unsure_boxes_continue_a_track_but_never_start_one():
+    tracker = IouTracker(min_hits=1)
+    assert tracker.update([Detection((0, 0, 10, 10), 0, 0.15)]) == []
+    assert tracker.tracks == {}
+    tracker.update([det(0)])
+    (track,) = tracker.update([Detection((1, 0, 11, 10), 0, 0.15)])
+    assert track.id == 1
+
+
+def test_tiny_fast_objects_keep_their_ids_while_the_camera_moves():
+    """Twenty 8-pixel objects drift 7 pixels a frame, and one more appears later."""
+    tracker = IouTracker(min_hits=1)
+    for frame in range(12):
+        objects = 20 if frame < 6 else 21
+        tracks = tracker.update([det(40 * i + 7 * frame, 50 * (i % 5), size=8) for i in range(objects)])
+        assert len(tracks) == objects
+    assert tracker._next_id == 22
+
+
+def test_one_car_reported_as_car_and_van_is_one_track():
+    tracker = IouTracker(min_hits=1, groups={3: 3, 4: 3})
+    both = [Detection((0, 0, 20, 10), 3, 0.8), Detection((1, 0, 21, 10), 4, 0.5)]
+    (track,) = tracker.update(both)
+    assert track.cls == 3
+    assert len(IouTracker(min_hits=1).update(both)) == 2, "unrelated classes may overlap"

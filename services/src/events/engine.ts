@@ -22,6 +22,8 @@ const LOITER_SECONDS = 10;
 const NEAR = 0.08; // of the image
 const APPROACH_SECONDS = 1;
 const GROUP_SIZE = 3;
+// Only people form a group. Three cars near a road is just traffic.
+const PEOPLE = new Set(['person', 'pedestrian', 'people']);
 
 interface Watch {
   startFrame: number;
@@ -66,6 +68,7 @@ export function step(state: EngineState, message: DetectionMessage, zones: Zone[
       return { track, isInside, away: isInside ? 0 : distance(feet, zone.polygon) };
     });
     const close = placed.filter((p) => p.away <= NEAR);
+    const crowd = close.filter((p) => PEOPLE.has(p.track.class)).length >= GROUP_SIZE;
 
     for (const { track, isInside, away } of close) {
       const id = `${zone.id}:${track.id}`;
@@ -98,7 +101,7 @@ export function step(state: EngineState, message: DetectionMessage, zones: Zone[
           watch.nearDistance = away;
         }
       }
-      if (close.length >= GROUP_SIZE) add('group');
+      if (crowd && PEOPLE.has(track.class)) add('group');
       watch.last = now;
 
       if (watch.signals.length > before) {

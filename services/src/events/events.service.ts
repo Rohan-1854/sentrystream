@@ -17,7 +17,7 @@ export class EventsService implements OnApplicationBootstrap, OnApplicationShutd
   private relay: Promise<void> = Promise.resolve();
 
   constructor(@Inject(POOL) private readonly pool: Pool) {
-    const kafka = new Kafka({ clientId: 'events', brokers: (process.env.KAFKA_BROKERS ?? 'localhost:9094').split(',') });
+    const kafka = new Kafka({ clientId: 'events', brokers: (process.env.KAFKA_BROKERS ?? '127.0.0.1:9094').split(',') });
     this.consumer = kafka.consumer({ groupId: 'events', sessionTimeout: Number(process.env.KAFKA_SESSION_TIMEOUT_MS ?? 15_000) });
     this.producer = kafka.producer({ idempotent: true, maxInFlightRequests: 1 });
   }

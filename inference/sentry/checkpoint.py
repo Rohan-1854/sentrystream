@@ -34,6 +34,12 @@ class Checkpoint:
         state = json.loads(self.path.read_text(encoding="utf-8"))
         tracker._next_id = state["next_id"]
         tracker.tracks = {
-            t["id"]: Track(**{**t, "box": tuple(t["box"]), "velocity": tuple(t["velocity"])}) for t in state["tracks"]
+            t["id"]: Track(**{
+                **t,
+                "box": tuple(t["box"]),
+                "velocity": tuple(t["velocity"]),
+                "votes": {int(cls): vote for cls, vote in t["votes"].items()},  # JSON turns the keys into text
+            })
+            for t in state["tracks"]
         }
         return state["run"], state["next_frame"]

@@ -1,6 +1,6 @@
 """Analyse one video stream and publish its tracks to Kafka.
 
-    python inference/worker.py --stream drone-1 --video data/videos/a.mp4 --weights yolo26n.pt
+    python inference/worker.py --stream drone-1 --video data/videos/a.mp4 --weights runs/visdrone-yolo26n/weights/best.pt
 
 Order matters for crash safety: publish, wait for Kafka to confirm, then save the
 checkpoint. After a crash some frames are sent twice, never skipped. Consumers drop
@@ -18,9 +18,9 @@ import cv2
 from confluent_kafka import Producer
 
 from sentry.checkpoint import Checkpoint
-from sentry.detector import Detector, YoloDetector
+from sentry.detector import Detector, SavedDetector, YoloDetector
 from sentry.telemetry import SimulatedFlight, locate
-from sentry.tracker import IouTracker
+from sentry.tracker import VISDRONE_GROUPS, IouTracker
 
 
 def message(stream, run, frame, fps, size, telemetry, tracks, names) -> dict:
@@ -60,7 +60,7 @@ class StreamWorker:
 
     def run(self) -> int:
         """Process to the end of the video and return the number of frames handled."""
-        tracker = IouTracker()
+        tracker = IouTracker(groups=VISDRONE_GROUPS)
         run, frame = self.checkpoint.load(tracker) or (uuid.uuid4().hex[:12], 0)
         capture = cv2.VideoCapture(str(self.video))
         if not capture.isOpened():
@@ -99,15 +99,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stream", required=True)
     parser.add_argument("--video", type=Path, required=True)
-    parser.add_argument("--weights", default="yolo26n.pt")
-    parser.add_argument("--kafka", default="localhost:9094")
+    parser.add_argument("--weights", default="runs/visdrone-yolo26n/weights/best.pt")
+    parser.add_argument("--saved", type=Path, help="replay this detections file instead of running the model")
+    parser.add_argument("--kafka", default="127.0.0.1:9094")
     parser.add_argument("--state", type=Path, default=Path("data/state"))
     parser.add_argument("--home", type=float, nargs=2, default=(30.95, 75.60), metavar=("LAT", "LON"))
+    parser.add_argument("--restart", action="store_true", help="forget the checkpoint and start a new run")
     parser.add_argument("--fast", action="store_true", help="do not wait for real time")
     args = parser.parse_args()
     producer = Producer({"bootstrap.servers": args.kafka, "enable.idempotence": True, "compression.type": "gzip"})
-    worker = StreamWorker(args.stream, args.video, YoloDetector(args.weights), producer,
-                          Checkpoint(args.state / f"{args.stream}.json"), SimulatedFlight(*args.home),
+    checkpoint = Checkpoint(args.state / f"{args.stream}.json")
+    if args.restart:
+        checkpoint.path.unlink(missing_ok=True)
+    if args.saved:
+        resume = checkpoint.load(IouTracker())
+        detector: Detector = SavedDetector(args.saved, start=resume[1] if resume else 0)
+    else:
+        detector = YoloDetector(args.weights, confidence=0.1)
+    worker = StreamWorker(args.stream, args.video, detector, producer, checkpoint, SimulatedFlight(*args.home),
                           realtime=not args.fast)
     started = time.monotonic()
     frames = worker.run()

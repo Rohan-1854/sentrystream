@@ -16,7 +16,7 @@ const id = Date.now().toString(36);
 const calm = `calm-${id}`;
 const crash = `crash-${id}`;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const kafka = new Kafka({ clientId: 'crash-check', brokers: ['localhost:9094'], logLevel: logLevel.ERROR });
+const kafka = new Kafka({ clientId: 'crash-check', brokers: ['127.0.0.1:9094'], logLevel: logLevel.ERROR });
 const producer = kafka.producer();
 const POLYGON = [[0.4, 0.4], [0.6, 0.4], [0.6, 0.6], [0.4, 0.6]];
 

@@ -49,6 +49,12 @@ describe('engine', () => {
     expect(step(state, frame(2, [0.37, 0.5]), [zone])).toMatchObject([{ signals: ['approaching'], level: 'minor' }]);
   });
 
+  it('treats three people as a group, but not three cars', () => {
+    const near = frame(0, [0.35, 0.5], [0.36, 0.5], [0.37, 0.5]);
+    expect(step({}, near, [zone]).map((u) => u.signals)).toEqual([['group'], ['group'], ['group']]);
+    expect(step({}, { ...near, tracks: near.tracks.map((t) => ({ ...t, class: 'car' })) }, [zone])).toEqual([]);
+  });
+
   it('starts a new incident after a long gap', () => {
     const state: EngineState = {};
     const [first] = step(state, frame(0, [0.5, 0.5]), [zone]);
