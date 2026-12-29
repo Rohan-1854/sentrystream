@@ -2,7 +2,7 @@
 
 Needs the events service, Kafka and PostgreSQL running, plus saved detections.
 
-    python inference/kill_check.py --name kerala-road
+    python inference/kill_check.py --name town-road
 """
 
 import argparse
@@ -13,9 +13,9 @@ import sys
 import time
 from pathlib import Path
 
-ZONE = "[[0.4,0.27],[0.64,0.27],[0.64,0.74],[0.4,0.74]]"
+ZONE = "[[0.5,0.58],[0.6,0.58],[0.59,0.8],[0.49,0.8]]"
 STATE = Path("data/state")
-KILL_AT = (400, 900)
+KILL_AT = (250, 500)
 
 
 def sql(query: str) -> str:
@@ -55,7 +55,7 @@ def incidents(stream: str) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--name", default="kerala-road")
+    parser.add_argument("--name", default="town-road")
     name = parser.parse_args().name
     stamp = int(time.time())
     calm, killed = f"calm-{stamp}", f"killed-{stamp}"

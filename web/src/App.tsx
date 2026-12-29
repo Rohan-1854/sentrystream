@@ -45,9 +45,12 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
     client.json<Zone[]>('/zones').then(setZones).catch((e: Error) => setError(e.message));
   }, []);
   useEffect(() => {
-    client.json<string[]>('/streams').then((names) => { setStreams(names); setStream((s) => s || names[0] || ''); }).catch((e: Error) => setError(e.message));
-    loadZones();
-  }, [loadZones]);
+    // Opens on a camera that has a zone, because that is where alerts come from.
+    Promise.all([client.json<string[]>('/streams'), client.json<Zone[]>('/zones')]).then(([names, found]) => {
+      setStreams(names); setZones(found);
+      setStream((s) => s || names.find((n) => found.some((z) => z.stream === n)) || names[0] || '');
+    }).catch((e: Error) => setError(e.message));
+  }, []);
 
   useEffect(() => {
     if (!stream) return;

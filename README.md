@@ -32,6 +32,8 @@ cp .env.example .env          # then change the passwords
 docker compose up --build     # dashboard on http://localhost:8080
 ```
 
+Log in as `admin` or `operator` with the passwords from `.env`. The `town-road` camera starts with a zone on its side lane.
+
 To ask questions about past alerts, fetch the models once (1.1 GB) and add the assistant:
 
 ```sh
@@ -49,7 +51,8 @@ To run the real model on an NVIDIA card, stop `replay` and use `inference/stream
 **No alert is lost or doubled when a service crashes.** The worker sends its detections, waits for Kafka to confirm, and
 only then saves its position. The events service stores its position, the alerts and the outgoing messages in one database
 transaction, and skips frames it has already handled. In a test, killing the Python worker twice during a run gave the
-same 35 alerts as an undisturbed run.
+same 30 alerts as an undisturbed run
+(`python inference/kill_check.py`).
 
 **All feeds share one model.** Frames that arrive within 4 ms of each other go through the graphics card together.
 
@@ -85,7 +88,8 @@ Measured on a laptop with an NVIDIA RTX 3050 (4 GB). The raw numbers are in `doc
 ## Limits
 
 - The clips are recordings played as if they were live, and the drone positions are simulated.
-- Zones are drawn on the picture, so they only fit while the camera holds still.
+- Zones are drawn on the picture, so they only fit while the camera holds still. Of the five clips, `town-road` and
+  `lake-highway` do; in the other three the drone flies forward.
 - ResNet is trained and measured, but not yet part of the live system.
 - With an extra look for large, close vehicles turned on, the laptop keeps up with two feeds instead of four.
 - The assistant uses a small language model, which sometimes gets details wrong. The dashboard shows the exact counts from the

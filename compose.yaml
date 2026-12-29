@@ -27,6 +27,7 @@ services:
       <<: *service-env
       HOST: 0.0.0.0
       TRUST_PROXY: "1"
+      DEMO_ZONE: "1"
       JWT_SECRET: ${JWT_SECRET:?copy .env.example to .env first}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?copy .env.example to .env first}
       OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?copy .env.example to .env first}

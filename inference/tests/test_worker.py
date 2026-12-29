@@ -1,6 +1,7 @@
 """Crash recovery, checked with a fake detector and a fake Kafka producer."""
 
 import json
+import os
 
 import cv2
 import numpy as np
@@ -9,7 +10,7 @@ import pytest
 from sentry.checkpoint import Checkpoint
 from sentry.detector import Detector, SavedDetector
 from sentry.telemetry import SimulatedFlight, locate
-from sentry.tracker import Detection
+from sentry.tracker import Detection, IouTracker
 from worker import StreamWorker
 
 FRAMES = 60
@@ -108,3 +109,17 @@ def test_checkpoint_does_not_move_when_kafka_fails(video, tmp_path):
 def test_image_centre_is_below_the_drone():
     t = SimulatedFlight(28.6, 77.2).at(10)
     assert locate(960, 540, 1920, 1080, t) == pytest.approx((t.lat, t.lon))
+
+
+def test_checkpoint_waits_while_another_program_reads_it(tmp_path, monkeypatch):
+    replace, refusals = os.replace, [PermissionError, PermissionError]
+
+    def busy(source, target):
+        if refusals:
+            raise refusals.pop()
+        replace(source, target)
+
+    monkeypatch.setattr("sentry.checkpoint.os.replace", busy)
+    checkpoint = Checkpoint(tmp_path / "s.json")
+    checkpoint.save("run", 7, IouTracker())
+    assert checkpoint.load(IouTracker()) == ("run", 7)

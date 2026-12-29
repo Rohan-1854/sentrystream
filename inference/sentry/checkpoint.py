@@ -2,6 +2,7 @@
 
 import json
 import os
+import time
 from dataclasses import asdict
 from pathlib import Path
 
@@ -25,7 +26,14 @@ class Checkpoint:
             json.dump(state, file)
             file.flush()
             os.fsync(file.fileno())
-        os.replace(temporary, self.path)  # atomic: a crash leaves the old file or the new one
+        for attempt in range(20):
+            try:
+                os.replace(temporary, self.path)  # atomic: a crash leaves the old file or the new one
+                return
+            except PermissionError:  # Windows refuses while another program, such as an antivirus, is reading the file
+                if attempt == 19:
+                    raise
+                time.sleep(0.05)
 
     def load(self, tracker: IouTracker) -> tuple[str, int] | None:
         """Restore the tracker and return (run id, next frame), or None on a first start."""
