@@ -1,0 +1,17 @@
+.venv/
+.cache/
+node_modules/
+dist/
+build/
+.expo/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+data/
+runs/
+*.pt
+*.onnx
+*.engine
+*.log
