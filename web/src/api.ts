@@ -13,7 +13,7 @@ export interface Detections {
   telemetry: { lat: number; lon: number; altitude: number; heading: number; simulated: boolean }; tracks: Track[];
 }
 export interface AlertEvent { incidentId: number; stream: string; trackId: number; level: Level; score: number }
-export interface Answer { answer: string; sources: { id: number; text: string }[]; facts: { total: number; open: number } }
+export interface Answer { answer: string; sources: { id: number; text: string }[]; facts: { total: number; open: number; byZone: { zone: string; stream: string; count: number; serious: number }[] } }
 export interface Search { stream?: string; level?: Level; open?: boolean; text?: string; before?: number; limit?: number }
 
 export class ApiError extends Error {

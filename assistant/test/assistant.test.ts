@@ -54,8 +54,18 @@ describe.skipIf(!process.env.DATABASE_URL)('with a database', () => {
     expect((await closest(pool, embed, 'truck depot', { hours: 24, stream: 'cam-1' })).map((s) => s.id)).toEqual([1]);
   });
 
+  it('puts alerts named in the question first', async () => {
+    const same: Embed = async (texts) => texts.map(() => Array.from({ length: 384 }, () => 0.05)); // meaning alone cannot decide
+    expect((await closest(pool, same, 'Show SERIOUS alerts', { hours: 200 }))[0]!.id).toBe(1);
+    await pool.query("INSERT INTO incidents (key, stream, zone_id, track_id, class, score, level, signals, first_video_s, last_video_s, lat, lon) SELECT 'copy' || g, stream, zone_id, 1, class, 50, level, signals, 1, 2, 0, 0 FROM incidents, generate_series(1, 5) g WHERE key = 'k1'");
+    await indexNew(pool, embed);
+    expect(new Set((await closest(pool, same, 'anything', { hours: 200 }, 3)).map((s) => s.text.split(': ')[1])).size).toBe(3);
+    await pool.query("DELETE FROM incidents WHERE key LIKE 'copy%'");
+    expect((await closest(pool, same, 'any truck at the depot with a minor level?', { hours: 200 }))[0]!.id).toBe(3);
+  });
+
   it('counts exactly', async () => {
-    expect(await facts(pool, { hours: 24 })).toMatchObject({ total: 2, open: 2, byLevel: { serious: 1, check: 1 }, byClass: { person: 1, truck: 1 } });
+    expect(await facts(pool, { hours: 24 })).toMatchObject({ total: 2, open: 2, byLevel: { serious: 1, check: 1 }, byClass: { person: 1, truck: 1 }, mostSerious: { zone: 'gate', serious: 1 } });
   });
 
   it('answers over HTTP, one question at a time, and turns away a crowd', async () => {

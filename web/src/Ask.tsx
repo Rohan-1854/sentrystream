@@ -33,7 +33,7 @@ export function Ask({ stream }: { stream: string }) {
         {answer && (
           <>
             <p>{answer.answer}</p>
-            <p className="hint">Exact count for this period: {answer.facts.total} alerts, {answer.facts.open} not acknowledged. The text is written by a small AI model and can be wrong.</p>
+            <p className="hint">Exact count for this period: {answer.facts.total} alerts, {answer.facts.open} not acknowledged{answer.facts.byZone.length > 0 && `; ${answer.facts.byZone.map((z) => `${z.zone} ${z.count} (${z.serious} serious)`).join(', ')}`}. The sentence above is written by a small AI model and can be wrong.</p>
             {answer.sources.length > 0 && <ul className="sources" aria-label="Related alerts">{answer.sources.map((s) => <li key={s.id}>[{s.id}] {s.text}</li>)}</ul>}
           </>
         )}

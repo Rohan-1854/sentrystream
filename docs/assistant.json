@@ -1,30 +1,30 @@
 {
   "right": 15,
-  "of": 15,
+  "of": 17,
   "results": [
     {
       "question": "How many alerts were there in total?",
-      "answer": "There were 23 alerts in total.",
+      "answer": "23 alerts were reported in total.",
       "right": true,
-      "seconds": 4.5
+      "seconds": 4.3
     },
     {
       "question": "How many serious alerts were there?",
       "answer": "There were 10 serious alerts.",
       "right": true,
-      "seconds": 4.2
+      "seconds": 4
     },
     {
       "question": "Which zone had the most alerts?",
-      "answer": "The main gate on camera Kerala-road had the most alerts with 11 alerts.",
+      "answer": "The Main gate had the most alerts.",
       "right": true,
-      "seconds": 4.1
+      "seconds": 4
     },
     {
       "question": "Did any truck enter a zone? Which one?",
-      "answer": "Yes, a truck entered the zone. The most recent alert was a serious alert at the Fuel depot on camera punjab-road with 60 points.",
+      "answer": "Yes, a truck entered the zone at the Fuel depot on camera punjab-road.",
       "right": true,
-      "seconds": 4.9
+      "seconds": 4.2
     },
     {
       "question": "Was a bus seen, and where?",
@@ -36,61 +36,73 @@
       "question": "Where did people stay too long?",
       "answer": "People stayed too long at the Main gate on camera kerala-road.",
       "right": true,
-      "seconds": 4.7
+      "seconds": 4.2
     },
     {
       "question": "Which camera saw a group of people?",
-      "answer": "The check alert saw a group of people at the Fuel depot on camera punjab-road.",
-      "right": true,
-      "seconds": 4.6
+      "answer": "The camera on Main gate saw a group of people.",
+      "right": false,
+      "seconds": 4.1
     },
     {
       "question": "How many alerts are not acknowledged?",
       "answer": "23",
       "right": true,
-      "seconds": 3.9
+      "seconds": 3.8
     },
     {
       "question": "Was there a fire?",
       "answer": "The alerts do not show that.",
       "right": true,
-      "seconds": 4.2
-    },
-    {
-      "question": "How many cars were there?",
-      "answer": "There were 4 cars.",
-      "right": true,
       "seconds": 3.9
     },
     {
+      "question": "Which zone had the most serious alerts?",
+      "answer": "The zone with the most serious alerts was Main gate on camera kerala-road.",
+      "right": true,
+      "seconds": 4.3
+    },
+    {
+      "question": "How many serious alerts were at the fuel depot?",
+      "answer": "3",
+      "right": true,
+      "seconds": 3.8
+    },
+    {
+      "question": "How many cars were there?",
+      "answer": "There were 6 cars in the alerts.",
+      "right": false,
+      "seconds": 4.3
+    },
+    {
       "question": "Which zone was the quietest?",
-      "answer": "The quietest zone was the Fuel depot on camera punjab-road, with 5 alerts.",
+      "answer": "The quietest zone was the Fuel depot on camera punjab-road, with only one alert.",
+      "right": true,
+      "seconds": 4.5
+    },
+    {
+      "question": "Did anything happen at the fuel depot?",
+      "answer": "Yes, a serious alert was received at the fuel depot on camera punjab-road.",
       "right": true,
       "seconds": 4.6
     },
     {
-      "question": "Did anything happen at the fuel depot?",
-      "answer": "Yes, a serious alert was triggered at the fuel depot on camera punjab-road at 1:27 am on 30 December 2026.",
-      "right": true,
-      "seconds": 5
-    },
-    {
       "question": "What did the autos do?",
-      "answer": "The autos were moving toward the zone.",
+      "answer": "The autos were detected moving toward the zone.",
       "right": true,
-      "seconds": 4.2
+      "seconds": 4.1
     },
     {
       "question": "Were there any motorcycles?",
-      "answer": "The alerts do not show that.",
+      "answer": "There were no motorcycle alerts.",
       "right": true,
-      "seconds": 4.1
+      "seconds": 4
     },
     {
       "question": "How many alerts were there on this camera?",
       "answer": "There were 7 alerts on this camera.",
       "right": true,
-      "seconds": 3.7
+      "seconds": 3.9
     }
   ]
 }

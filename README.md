@@ -80,7 +80,7 @@ Measured on a laptop with an NVIDIA RTX 3050 (4 GB). The raw numbers are in `doc
 | Events service, 30 objects per frame | 664 frames a second (one short run) |
 | Naming vehicles (5,170 from the VisDrone test images) | YOLO 82.7%, ResNet18 81.4%, both together 84.6% |
 | Hourly chart query, 300,000 alerts | 2.5 ms, was at least 209 ms ([why](docs/DATABASE.md)) |
-| Assistant, 15 questions with known answers | 14 right in the Linux container and 15 on Windows, about 4 seconds each on the processor. The prompt was improved on these questions, so this is a check, not an accuracy figure |
+| Assistant, 17 questions with known answers | 15 answered correctly, about 4 seconds each on the processor. One of those also gave a wrong extra detail. The prompt was improved on these questions, so this is a check, not an accuracy figure |
 
 ## Limits
 
@@ -88,6 +88,8 @@ Measured on a laptop with an NVIDIA RTX 3050 (4 GB). The raw numbers are in `doc
 - Zones are drawn on the picture, so they only fit while the camera holds still.
 - ResNet is trained and measured, but not yet part of the live system.
 - With an extra look for large, close vehicles turned on, the laptop keeps up with two feeds instead of four.
+- The assistant uses a small language model, which sometimes gets details wrong. The dashboard shows the exact counts from the
+  database under every answer.
 - Everything runs on one machine, with one copy of Kafka and PostgreSQL.
 
 ## Tests

@@ -33,6 +33,8 @@ const QUESTIONS: [string, RegExp, string?][] = [
   ['How many alerts are not acknowledged?', /\b(23|twenty[- ]three)\b/i],
   ['Was there a fire?', /do(es)? not show|no\b.*fire/i],
   // Added later. The busiest and quietest zone were then given as facts, because the model compared numbers wrongly.
+  ['Which zone had the most serious alerts?', /main gate(?!.*\b(1|one) alert)/is],
+  ['How many serious alerts were at the fuel depot?', /\b(3|three)\b/i],
   ['How many cars were there?', /\b(4|four)\b/i],
   ['Which zone was the quietest?', /fuel depot/i],
   ['Did anything happen at the fuel depot?', /^yes/i],
