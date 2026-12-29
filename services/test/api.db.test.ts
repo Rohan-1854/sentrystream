@@ -1,5 +1,7 @@
 /** Runs the real HTTP server on a free port against PostgreSQL. */
 import 'reflect-metadata';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import type { INestApplication } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { io } from 'socket.io-client';
@@ -153,6 +155,25 @@ describe.skipIf(!url)('api', () => {
     await Promise.all([seen, alerted]);
     expect(got).toEqual(['alerts']);
     browser.close(); phone.close();
+  });
+
+  it('passes questions on only for logged-in users, and says when the assistant is away', async () => {
+    const seen: unknown[] = [];
+    const assistant = createServer((req, res) => {
+      let body = '';
+      req.on('data', (d) => { body += d; }).on('end', () => { seen.push(JSON.parse(body)); res.end(JSON.stringify({ answer: 'yes' })); });
+    });
+    await new Promise<void>((r) => assistant.listen(0, '127.0.0.1', r));
+    process.env.ASSISTANT_URL = `http://127.0.0.1:${(assistant.address() as AddressInfo).port}`;
+    const body = { question: 'any trucks?' };
+    expect((await call('POST', '/ask', { body })).status).toBe(401);
+    expect(await (await call('POST', '/ask', { token: operator, body })).json()).toEqual({ answer: 'yes' });
+    expect(seen).toEqual([{ question: 'any trucks?', hours: 24 }]);
+    expect((await call('POST', '/ask', { token: operator, body: { question: '' } })).status).toBe(400);
+    assistant.closeAllConnections();
+    await new Promise((r) => assistant.close(r));
+    expect((await call('POST', '/ask', { token: operator, body })).status).toBe(503);
+    delete process.env.ASSISTANT_URL;
   });
 
   it('limits password guessing', async () => {

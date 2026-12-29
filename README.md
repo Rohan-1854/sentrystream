@@ -1,0 +1,107 @@
+# SentryStream
+
+SentryStream watches several drone or camera feeds at once, follows every person and vehicle, and raises an alert when
+someone enters a restricted zone or stays near it. Operators see the feeds, a map and the alerts live in the browser,
+and acknowledge alerts from an Android app.
+
+It runs on one laptop with a 4 GB graphics card.
+
+```mermaid
+flowchart LR
+  V[Video feeds] --> W["Vision worker (Python)<br/>YOLO26 on TensorRT, tracker"]
+  W -->|detections| K[(Kafka)]
+  K --> E["Events service (NestJS)<br/>zones, scoring"]
+  E --> P[(PostgreSQL)]
+  E -->|alerts| K
+  K --> A["API (NestJS)<br/>REST, GraphQL, Socket.IO"]
+  P --> A
+  A --> D[React dashboard]
+  A --> M[React Native app]
+  A -->|report jobs| R[(Redis, BullMQ)] --> J[PDF reports]
+  K --> N[Notifier] --> Q[(RabbitMQ)] --> H[Webhook]
+  A --> S["Assistant<br/>pgvector, local language model"]
+```
+
+## Run it
+
+You need Docker, and clips with saved detections in `data/videos/NAME.mp4` and `data/detections/NAME.json`. No graphics
+card is needed, because the saved detections are played back as if they were live.
+
+```sh
+cp .env.example .env          # then change the passwords
+docker compose up --build     # dashboard on http://localhost:8080
+```
+
+To ask questions about past alerts, fetch the models once (1.1 GB) and add the assistant:
+
+```sh
+sh assistant/get-models.sh
+docker compose --profile assistant up --build
+```
+
+For the phone app, set `WEB_BIND=0.0.0.0` in `.env`, run `npx expo start` in `mobile/`, and log in with the address
+`YOUR-PC-IP:8080`. This opens the dashboard to everyone on that Wi-Fi, without encryption.
+
+To run the real model on an NVIDIA card, stop `replay` and use `inference/streams.py` or `inference/worker.py`.
+
+## How it works
+
+**No alert is lost or doubled when a service crashes.** The worker sends its detections, waits for Kafka to confirm, and
+only then saves its position. The events service stores its position, the alerts and the outgoing messages in one database
+transaction, and skips frames it has already handled. In a test, killing the Python worker twice during a run gave the
+same 35 alerts as an undisturbed run.
+
+**All feeds share one model.** Frames that arrive within 4 ms of each other go through the graphics card together.
+
+**Alerts have a score.** Moving toward a zone gives 10 points, three or more people together 30, staying over 10 seconds
+30, and entering 60. From 30 points an operator should check, and from 60 it is serious.
+
+**Kafka, BullMQ and RabbitMQ each have a job.** Kafka carries the ordered stream of detections and can replay it. BullMQ
+runs report jobs, and the PDF is drawn in a worker thread so the event loop stays free. RabbitMQ delivers
+notifications, with a delay between retries and a queue for those that keep failing. Kafka could do that last job
+too; RabbitMQ is here partly to learn it.
+
+**The assistant does not count.** SQL works out every number, and the language model only puts it into words. In early tests the
+model named the wrong zone as the busiest, so the database makes that comparison too.
+
+**Security.** Access tokens last 10 minutes. Refresh tokens are replaced on every use, and using an old one ends the
+session. The browser keeps them in a cookie that scripts cannot read, and the phone in its encrypted keystore. Repeating an
+acknowledge request with the same key has no second effect.
+
+## Results
+
+Measured on a laptop with an NVIDIA RTX 3050 (4 GB). The raw numbers are in `docs/`.
+
+| What | Result |
+|---|---|
+| Finding objects in drone images (VisDrone, 548 validation images) | mAP50 0.396, up from 0.302, by raising the image size from 640 to 1280 |
+| Time per frame at 1280 | 8.5 ms with TensorRT, 14.8 ms with PyTorch |
+| Four live feeds at once, every second frame analysed | 95 frames a second in total, median delay 52 ms, 95% under 120 ms |
+| Events service, 30 objects per frame | 664 frames a second (one short run) |
+| Naming vehicles (5,170 from the VisDrone test images) | YOLO 82.7%, ResNet18 81.4%, both together 84.6% |
+| Hourly chart query, 300,000 alerts | 2.5 ms, was at least 209 ms ([why](docs/DATABASE.md)) |
+| Assistant, 15 questions with known answers | 14 right in the Linux container and 15 on Windows, about 4 seconds each on the processor. The prompt was improved on these questions, so this is a check, not an accuracy figure |
+
+## Limits
+
+- The clips are recordings played as if they were live, and the drone positions are simulated.
+- Zones are drawn on the picture, so they only fit while the camera holds still.
+- ResNet is trained and measured, but not yet part of the live system.
+- With an extra look for large, close vehicles turned on, the laptop keeps up with two feeds instead of four.
+- Everything runs on one machine, with one copy of Kafka and PostgreSQL.
+
+## Tests
+
+```sh
+pytest                         # vision worker and tracker
+cd services && npm test        # needs DATABASE_URL, REDIS_URL and RABBITMQ_URL, otherwise those tests are skipped
+cd assistant && npm test       # needs DATABASE_URL
+cd web && npm test
+cd mobile && npm test
+```
+
+GitHub Actions runs all of them and builds the images. The load test is started by hand from the Actions tab.
+
+## Licence
+
+AGPL-3.0, because the YOLO library uses it. Sources of clips, images and models are in [docs/CREDITS.md](docs/CREDITS.md).

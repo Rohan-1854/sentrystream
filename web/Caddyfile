@@ -11,7 +11,7 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
-	@api path /auth/* /graphql /incidents/* /zones /zones/* /streams /streams/* /reports /reports/* /live/*
+	@api path /auth/* /graphql /incidents/* /zones /zones/* /streams /streams/* /reports /reports/* /ask /live/*
 	handle @api {
 		reverse_proxy api:3000
 	}

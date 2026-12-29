@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react
 import { io } from 'socket.io-client';
 import { Alerts } from './Alerts';
 import { type AlertEvent, client, type Detections, type User, type Zone } from './api';
+import { Ask } from './Ask';
 import { FrameBuffer } from './frames';
 import { Hourly } from './Hourly';
 import { LiveView } from './LiveView';
@@ -100,6 +101,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           </div>
           <MapView buffer={buffer} flagged={flagged} />
           <Hourly version={version} />
+          <Ask stream={stream} />
         </div>
         <Alerts version={version} />
       </main>

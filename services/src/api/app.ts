@@ -6,6 +6,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import cookieParser from 'cookie-parser';
 import type { Express } from 'express';
 import type { Pool } from 'pg';
+import { AskController } from './ask.controller.js';
 import { AuthService } from './auth.js';
 import { AuthController, HealthController, IncidentsController, ZonesController } from './controllers.js';
 import { IncidentsResolver } from './graphql.js';
@@ -30,7 +31,7 @@ class ApiModule {
           context: ({ req }: { req: unknown }) => ({ req }),
         }),
       ],
-      controllers: [AuthController, IncidentsController, ZonesController, StreamsController, ReportsController, HealthController],
+      controllers: [AuthController, IncidentsController, ZonesController, StreamsController, ReportsController, AskController, HealthController],
       providers: [
         { provide: POOL, useValue: pool },
         { provide: AuthService, useFactory: () => new AuthService(pool) },

@@ -1,0 +1,24 @@
+{
+  "name": "@sentrystream/assistant",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.4.0",
+    "node-llama-cpp": "^3.22.5",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  }
+}

@@ -30,6 +30,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?copy .env.example to .env first}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?copy .env.example to .env first}
       OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?copy .env.example to .env first}
+      ASSISTANT_URL: http://assistant:3100
       MEDIA_DIR: /data/videos
       REPORTS_DIR: /data/reports
     volumes: ["./data/videos:/data/videos:ro", "reports:/data/reports"]
@@ -70,6 +71,21 @@ services:
     depends_on:
       api: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
+
+  # Optional: answers questions about past alerts. Needs the models from assistant/get-models.sh.
+  #   docker compose --profile assistant up --build
+  assistant:
+    profiles: [assistant]
+    build: { context: ., dockerfile: assistant/Dockerfile }
+    init: true
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://sentry:${POSTGRES_PASSWORD}@postgres:5432/sentrystream
+      HOST: 0.0.0.0
+      MODELS_DIR: /models
+    volumes: ["./data/models:/models:ro"]
+    depends_on:
+      api: { condition: service_healthy }
 
   # Stands in for the drones. Stop it to run the real model with inference/streams.py.
   replay:

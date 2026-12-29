@@ -1,6 +1,7 @@
 **
 !services
 !web
+!assistant
 !inference
 !infra
 **/node_modules
