@@ -12,6 +12,7 @@ import { AuthGuard } from './guard.js';
 import { IncidentsService } from './incidents.js';
 import { LiveGateway } from './live.gateway.js';
 import { StreamsController } from './media.js';
+import { ReportsController, ReportsQueue } from './reports.controller.js';
 import { POOL } from './tokens.js';
 
 @Module({})
@@ -28,13 +29,13 @@ class ApiModule {
           context: ({ req }: { req: unknown }) => ({ req }),
         }),
       ],
-      controllers: [AuthController, IncidentsController, ZonesController, StreamsController, HealthController],
+      controllers: [AuthController, IncidentsController, ZonesController, StreamsController, ReportsController, HealthController],
       providers: [
         { provide: POOL, useValue: pool },
         { provide: AuthService, useFactory: () => new AuthService(pool) },
         { provide: IncidentsService, useFactory: () => new IncidentsService(pool) },
         { provide: APP_GUARD, useClass: AuthGuard },
-        IncidentsResolver, LiveGateway,
+        IncidentsResolver, LiveGateway, ReportsQueue,
       ],
     };
   }
