@@ -21,10 +21,11 @@ def main() -> None:
     parser.add_argument("--weights", required=True)
     parser.add_argument("--videos", type=Path, default=Path("data/videos"))
     parser.add_argument("--out", type=Path, default=Path("data/detections"))
+    parser.add_argument("--size", type=int, default=1280)
     parser.add_argument("--confidence", type=float, default=0.1)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    detector = YoloDetector(args.weights, confidence=args.confidence)
+    detector = YoloDetector(args.weights, args.size, confidence=args.confidence)
     for path in sorted(args.videos.glob("*.mp4")):
         capture = cv2.VideoCapture(str(path))
         frames, started = [], time.monotonic()
@@ -35,7 +36,7 @@ def main() -> None:
             found = detector.detect([image])[0]
             frames.append([[*(round(v, 1) for v in d.box), d.cls, round(d.confidence, 3)] for d in found])
         capture.release()
-        body = {"weights": args.weights, "names": detector.names, "frames": frames}
+        body = {"weights": args.weights, "size": args.size, "names": detector.names, "frames": frames}
         (args.out / f"{path.stem}.json").write_text(json.dumps(body), encoding="utf-8")
         print(f"{path.stem}: {len(frames)} frames in {time.monotonic() - started:.0f}s")
 

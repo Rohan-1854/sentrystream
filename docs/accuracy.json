@@ -1,0 +1,59 @@
+{
+  "visdrone-yolo26n-best@640": {
+    "precision": 0.4297,
+    "recall": 0.3197,
+    "map50": 0.3017,
+    "map50_95": 0.1685,
+    "model_ms": 5.5,
+    "map50_by_class": {
+      "pedestrian": 0.332,
+      "people": 0.245,
+      "bicycle": 0.08,
+      "car": 0.719,
+      "van": 0.339,
+      "truck": 0.274,
+      "tricycle": 0.19,
+      "awning-tricycle": 0.104,
+      "bus": 0.382,
+      "motor": 0.352
+    }
+  },
+  "visdrone-yolo26n-best@960": {
+    "precision": 0.4735,
+    "recall": 0.3873,
+    "map50": 0.3706,
+    "map50_95": 0.2162,
+    "model_ms": 9.9,
+    "map50_by_class": {
+      "pedestrian": 0.443,
+      "people": 0.306,
+      "bicycle": 0.108,
+      "car": 0.797,
+      "van": 0.415,
+      "truck": 0.324,
+      "tricycle": 0.257,
+      "awning-tricycle": 0.12,
+      "bus": 0.498,
+      "motor": 0.439
+    }
+  },
+  "visdrone-yolo26n-best@1280": {
+    "precision": 0.4673,
+    "recall": 0.4225,
+    "map50": 0.3964,
+    "map50_95": 0.2308,
+    "model_ms": 13.6,
+    "map50_by_class": {
+      "pedestrian": 0.495,
+      "people": 0.332,
+      "bicycle": 0.141,
+      "car": 0.823,
+      "van": 0.434,
+      "truck": 0.334,
+      "tricycle": 0.274,
+      "awning-tricycle": 0.12,
+      "bus": 0.534,
+      "motor": 0.476
+    }
+  }
+}

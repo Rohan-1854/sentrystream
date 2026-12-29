@@ -1,7 +1,11 @@
 """Detectors share one interface, so the worker does not care which engine runs."""
 
 import json
+import queue
+import threading
+import time
 from abc import ABC, abstractmethod
+from concurrent.futures import Future
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +24,7 @@ class Detector(ABC):
 class YoloDetector(Detector):
     """Runs a .pt, .onnx or .engine YOLO model through Ultralytics."""
 
-    def __init__(self, weights: str, imgsz: int = 640, confidence: float = 0.25, classes: list[int] | None = None):
+    def __init__(self, weights: str, imgsz: int = 1280, confidence: float = 0.25, classes: list[int] | None = None):
         from ultralytics import YOLO
 
         self.model = YOLO(weights, task="detect")
@@ -34,6 +38,59 @@ class YoloDetector(Detector):
             rows = zip(boxes.xyxy.tolist(), boxes.cls.tolist(), boxes.conf.tolist(), strict=True)
             output.append([Detection(tuple(box), int(cls), conf) for box, cls, conf in rows])
         return output
+
+
+class BatchingDetector(Detector):
+    """Lets many stream threads share one model.
+
+    Frames that arrive close together go through the model as one batch. A lone frame
+    waits at most `wait` seconds, so one slow stream cannot hold up the others.
+    """
+
+    def __init__(self, inner: Detector, max_batch: int = 4, wait: float = 0.004):
+        self.inner, self.names = inner, inner.names
+        self.max_batch, self.wait = max_batch, wait
+        self.batches: list[int] = []
+        self.waiting: queue.Queue = queue.Queue()
+        self.thread = threading.Thread(target=self._work, daemon=True)
+        self.thread.start()
+
+    def detect(self, frames: list[np.ndarray]) -> list[list[Detection]]:
+        futures: list[Future] = [Future() for _ in frames]
+        for item in zip(frames, futures, strict=True):
+            self.waiting.put(item)
+        return [future.result() for future in futures]
+
+    def close(self) -> None:
+        self.waiting.put(None)
+        self.thread.join()
+
+    def _work(self) -> None:
+        item = self.waiting.get()
+        while item is not None:
+            batch, item = [item], None
+            until = time.monotonic() + self.wait
+            stop = False
+            while len(batch) < self.max_batch:
+                try:
+                    more = self.waiting.get(timeout=max(0.0, until - time.monotonic()))
+                except queue.Empty:
+                    break
+                if more is None:
+                    stop = True
+                    break
+                batch.append(more)
+            self.batches.append(len(batch))
+            try:
+                found = self.inner.detect([frame for frame, _ in batch])
+                for (_, future), detections in zip(batch, found, strict=True):
+                    future.set_result(detections)
+            except Exception as error:  # noqa: BLE001 - passed on to the streams that asked
+                for _, future in batch:
+                    if not future.done():
+                        future.set_exception(error)
+            if not stop:
+                item = self.waiting.get()
 
 
 class SavedDetector(Detector):

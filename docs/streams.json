@@ -1,0 +1,101 @@
+[
+  {
+    "size": 1280,
+    "model": "visdrone-yolo26n-best.pt",
+    "streams": 1,
+    "frames": 200,
+    "fps_total": 22.8,
+    "lag_ms_median": 918,
+    "lag_ms_p95": 1656,
+    "lag_ms_at_end": 500,
+    "average_batch": 1
+  },
+  {
+    "size": 1280,
+    "model": "visdrone-yolo26n-best.pt",
+    "streams": 2,
+    "frames": 400,
+    "fps_total": 37.3,
+    "lag_ms_median": 1175,
+    "lag_ms_p95": 2273,
+    "lag_ms_at_end": 2271,
+    "average_batch": 2
+  },
+  {
+    "size": 1280,
+    "model": "visdrone-yolo26n-best.pt",
+    "streams": 4,
+    "frames": 800,
+    "fps_total": 46.6,
+    "lag_ms_median": 3251,
+    "lag_ms_p95": 7952,
+    "lag_ms_at_end": 8508,
+    "average_batch": 3.05
+  },
+  {
+    "size": 960,
+    "model": "visdrone-yolo26n-best.pt",
+    "streams": 1,
+    "frames": 200,
+    "fps_total": 22.5,
+    "lag_ms_median": 1433,
+    "lag_ms_p95": 1828,
+    "lag_ms_at_end": 633,
+    "average_batch": 1
+  },
+  {
+    "size": 960,
+    "model": "visdrone-yolo26n-best.pt",
+    "streams": 2,
+    "frames": 400,
+    "fps_total": 43.3,
+    "lag_ms_median": 511,
+    "lag_ms_p95": 821,
+    "lag_ms_at_end": 805,
+    "average_batch": 2
+  },
+  {
+    "size": 960,
+    "model": "visdrone-yolo26n-best.pt",
+    "streams": 4,
+    "frames": 800,
+    "fps_total": 62.8,
+    "lag_ms_median": 1480,
+    "lag_ms_p95": 4035,
+    "lag_ms_at_end": 4281,
+    "average_batch": 3.11
+  },
+  {
+    "size": 640,
+    "model": "visdrone-yolo26n-best.pt",
+    "streams": 1,
+    "frames": 200,
+    "fps_total": 23.8,
+    "lag_ms_median": 811,
+    "lag_ms_p95": 1594,
+    "lag_ms_at_end": 29,
+    "average_batch": 1
+  },
+  {
+    "size": 640,
+    "model": "visdrone-yolo26n-best.pt",
+    "streams": 2,
+    "frames": 400,
+    "fps_total": 47.1,
+    "lag_ms_median": 97,
+    "lag_ms_p95": 305,
+    "lag_ms_at_end": 188,
+    "average_batch": 1.86
+  },
+  {
+    "size": 640,
+    "model": "visdrone-yolo26n-best.pt",
+    "streams": 4,
+    "frames": 800,
+    "fps_total": 94.5,
+    "lag_ms_median": 43,
+    "lag_ms_p95": 76,
+    "lag_ms_at_end": 47,
+    "average_batch": 3.31
+  }
+]

@@ -42,10 +42,13 @@ def message(stream, run, frame, fps, size, telemetry, tracks, names) -> dict:
 
 class StreamWorker:
     def __init__(self, stream: str, video: Path, detector: Detector, producer, checkpoint: Checkpoint,
-                 flight: SimulatedFlight, topic: str = "detections", every: int = 25, realtime: bool = True):
+                 flight: SimulatedFlight, topic: str = "detections", every: int = 25, realtime: bool = True,
+                 limit: int | None = None):
         self.stream, self.video, self.detector = stream, video, detector
         self.producer, self.checkpoint, self.flight = producer, checkpoint, flight
         self.topic, self.every, self.realtime = topic, every, realtime
+        self.limit = limit
+        self.lags: list[float] = []  # seconds between a frame being due and its boxes being sent
         self.failed: str | None = None
 
     def _delivered(self, error, _message) -> None:
@@ -74,7 +77,7 @@ class StreamWorker:
                     break
             self._commit(run, frame, tracker)
             started, first = time.monotonic(), frame
-            while True:
+            while self.limit is None or frame - first < self.limit:
                 ok, image = capture.read()
                 if not ok:
                     break
@@ -84,10 +87,13 @@ class StreamWorker:
                 self.producer.produce(self.topic, key=self.stream, value=json.dumps(body).encode(),
                                       on_delivery=self._delivered)
                 self.producer.poll(0)
+                if self.realtime:
+                    self.lags.append(time.monotonic() - started - (frame - first) / fps)
                 frame += 1
                 if frame % self.every == 0:
                     self._commit(run, frame, tracker)
                 if self.realtime:
+                    # A real camera delivers frame n at n / fps, so wait for that moment.
                     time.sleep(max(0.0, (frame - first) / fps - (time.monotonic() - started)))
             self._commit(run, frame, tracker)
             return frame - first
@@ -99,7 +105,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stream", required=True)
     parser.add_argument("--video", type=Path, required=True)
-    parser.add_argument("--weights", default="runs/visdrone-yolo26n/weights/best.pt")
+    parser.add_argument("--weights", default="data/weights/visdrone-yolo26n-best.pt")
+    parser.add_argument("--size", type=int, default=1280, help="image size given to the model")
     parser.add_argument("--saved", type=Path, help="replay this detections file instead of running the model")
     parser.add_argument("--kafka", default="127.0.0.1:9094")
     parser.add_argument("--state", type=Path, default=Path("data/state"))
@@ -115,7 +122,7 @@ def main() -> None:
         resume = checkpoint.load(IouTracker())
         detector: Detector = SavedDetector(args.saved, start=resume[1] if resume else 0)
     else:
-        detector = YoloDetector(args.weights, confidence=0.1)
+        detector = YoloDetector(args.weights, args.size, confidence=0.1)
     worker = StreamWorker(args.stream, args.video, detector, producer, checkpoint, SimulatedFlight(*args.home),
                           realtime=not args.fast)
     started = time.monotonic()

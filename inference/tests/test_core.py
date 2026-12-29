@@ -1,7 +1,11 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import cv2
 import numpy as np
+import pytest
 
 from audit_dataset import audit, check_label
+from sentry.detector import BatchingDetector, Detector
 from sentry.tracker import Detection, IouTracker, iou
 
 
@@ -93,3 +97,23 @@ def test_one_car_reported_as_car_and_van_is_one_track():
     (track,) = tracker.update(both)
     assert track.cls == 3
     assert len(IouTracker(min_hits=1).update(both)) == 2, "unrelated classes may overlap"
+
+
+def test_batching_gives_each_stream_its_own_answer():
+    class Echo(Detector):
+        names = {0: "thing"}  # noqa: RUF012
+
+        def detect(self, frames):
+            if any(f[0] < 0 for f in frames):
+                raise ValueError("bad frame")
+            return [[Detection((float(f[0]), 0, 1, 1), 0, 1.0)] for f in frames]
+
+    shared = BatchingDetector(Echo(), max_batch=4, wait=0.05)
+    with ThreadPoolExecutor(8) as pool:
+        answers = list(pool.map(lambda i: shared.detect([np.array([i])])[0][0].box[0], range(40)))
+    assert answers == list(range(40))
+    assert max(shared.batches) > 1, "frames arriving together should share a batch"
+    with pytest.raises(ValueError):
+        shared.detect([np.array([-1])])
+    assert shared.detect([np.array([7])])[0][0].box[0] == 7, "one bad batch must not stop the model"
+    shared.close()
