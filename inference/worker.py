@@ -43,11 +43,11 @@ def message(stream, run, frame, fps, size, telemetry, tracks, names) -> dict:
 class StreamWorker:
     def __init__(self, stream: str, video: Path, detector: Detector, producer, checkpoint: Checkpoint,
                  flight: SimulatedFlight, topic: str = "detections", every: int = 25, realtime: bool = True,
-                 limit: int | None = None):
+                 limit: int | None = None, stride: int = 1):
         self.stream, self.video, self.detector = stream, video, detector
         self.producer, self.checkpoint, self.flight = producer, checkpoint, flight
         self.topic, self.every, self.realtime = topic, every, realtime
-        self.limit = limit
+        self.limit, self.stride = limit, stride  # stride 2 means analyse every second frame
         self.lags: list[float] = []  # seconds between a frame being due and its boxes being sent
         self.failed: str | None = None
 
@@ -78,17 +78,21 @@ class StreamWorker:
             self._commit(run, frame, tracker)
             started, first = time.monotonic(), frame
             while self.limit is None or frame - first < self.limit:
-                ok, image = capture.read()
-                if not ok:
+                if not capture.grab():
                     break
-                tracks = tracker.update(self.detector.detect([image])[0])
-                body = message(self.stream, run, frame, fps, size, self.flight.at(frame / fps), tracks,
-                               self.detector.names)
-                self.producer.produce(self.topic, key=self.stream, value=json.dumps(body).encode(),
-                                      on_delivery=self._delivered)
-                self.producer.poll(0)
-                if self.realtime:
-                    self.lags.append(time.monotonic() - started - (frame - first) / fps)
+                # Counted from the start of the video, so a restarted worker picks the same frames.
+                if frame % self.stride == 0:
+                    ok, image = capture.retrieve()
+                    if not ok:
+                        break
+                    tracks = tracker.update(self.detector.detect([image])[0])
+                    body = message(self.stream, run, frame, fps, size, self.flight.at(frame / fps), tracks,
+                                   self.detector.names)
+                    self.producer.produce(self.topic, key=self.stream, value=json.dumps(body).encode(),
+                                          on_delivery=self._delivered)
+                    self.producer.poll(0)
+                    if self.realtime:
+                        self.lags.append(time.monotonic() - started - (frame - first) / fps)
                 frame += 1
                 if frame % self.every == 0:
                     self._commit(run, frame, tracker)
@@ -107,10 +111,12 @@ def main() -> None:
     parser.add_argument("--video", type=Path, required=True)
     parser.add_argument("--weights", default="data/weights/visdrone-yolo26n-best.pt")
     parser.add_argument("--size", type=int, default=1280, help="image size given to the model")
+    parser.add_argument("--coarse", type=int, default=448, help="size of the extra look for large objects, 0 for none")
     parser.add_argument("--saved", type=Path, help="replay this detections file instead of running the model")
     parser.add_argument("--kafka", default="127.0.0.1:9094")
     parser.add_argument("--state", type=Path, default=Path("data/state"))
     parser.add_argument("--home", type=float, nargs=2, default=(30.95, 75.60), metavar=("LAT", "LON"))
+    parser.add_argument("--stride", type=int, default=1, help="analyse every n-th frame")
     parser.add_argument("--restart", action="store_true", help="forget the checkpoint and start a new run")
     parser.add_argument("--fast", action="store_true", help="do not wait for real time")
     args = parser.parse_args()
@@ -120,11 +126,11 @@ def main() -> None:
         checkpoint.path.unlink(missing_ok=True)
     if args.saved:
         resume = checkpoint.load(IouTracker())
-        detector: Detector = SavedDetector(args.saved, start=resume[1] if resume else 0)
+        detector: Detector = SavedDetector(args.saved, start=resume[1] if resume else 0, stride=args.stride)
     else:
-        detector = YoloDetector(args.weights, args.size, confidence=0.1)
+        detector = YoloDetector(args.weights, args.size, confidence=0.1, coarse=args.coarse)
     worker = StreamWorker(args.stream, args.video, detector, producer, checkpoint, SimulatedFlight(*args.home),
-                          realtime=not args.fast)
+                          realtime=not args.fast, stride=args.stride)
     started = time.monotonic()
     frames = worker.run()
     print(f"{args.stream}: {frames} frames in {time.monotonic() - started:.1f}s")

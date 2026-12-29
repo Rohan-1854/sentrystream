@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from sentry.checkpoint import Checkpoint
-from sentry.detector import Detector
+from sentry.detector import Detector, SavedDetector
 from sentry.telemetry import SimulatedFlight, locate
 from sentry.tracker import Detection
 from worker import StreamWorker
@@ -58,9 +58,9 @@ def video(tmp_path):
     return path
 
 
-def make(video, state, detector, producer):
-    return StreamWorker("s", video, detector, producer, Checkpoint(state), SimulatedFlight(28.6, 77.2), every=10,
-                        realtime=False)
+def make(video, state, detector, producer, **options):
+    return StreamWorker("s", video, detector, producer, Checkpoint(state), SimulatedFlight(28.6, 77.2),
+                        **{"every": 10, "realtime": False, **options})
 
 
 def content(messages):
@@ -79,6 +79,24 @@ def test_restart_after_a_crash_matches_an_uninterrupted_run(video, tmp_path):
     assert len(broken.sent) == FRAMES + 5, "frames 30-34 are sent again"
     assert len({m["run"] for m in broken.sent}) == 1
     assert content(broken.sent) == content(clean.sent)
+
+
+def test_restart_keeps_the_same_frames_when_every_second_one_is_skipped(video, tmp_path):
+    clean, broken = FakeProducer(), FakeProducer()
+    make(video, tmp_path / "a.json", BrightSquare(), clean, stride=2, every=15).run()
+    assert [m["frame"] for m in clean.sent] == list(range(0, FRAMES, 2))
+    with pytest.raises(KeyboardInterrupt):  # the last save is at frame 15, which is a skipped one
+        make(video, tmp_path / "b.json", BrightSquare(crash_at=12), broken, stride=2, every=15).run()
+    make(video, tmp_path / "b.json", BrightSquare(), broken, stride=2, every=15).run()
+    assert content(broken.sent) == content(clean.sent)
+
+
+def test_saved_detections_restart_on_the_right_frame(tmp_path):
+    path = tmp_path / "saved.json"
+    path.write_text(json.dumps({"names": {"0": "car"}, "frames": [[[i, 0, 1, 1, 0, 0.9]] for i in range(10)]}))
+    for start, expected in ((0, 0), (4, 4), (5, 6)):
+        ((first,),) = SavedDetector(path, start=start, stride=2).detect([None])
+        assert first.box[0] == expected
 
 
 def test_checkpoint_does_not_move_when_kafka_fails(video, tmp_path):

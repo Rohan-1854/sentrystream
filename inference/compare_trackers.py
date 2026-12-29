@@ -62,11 +62,12 @@ def run(frames: list, options: dict) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--frames", type=int, help="use only the first frames of each video")
+    parser.add_argument("--stride", type=int, default=1, help="use every n-th frame")
     parser.add_argument("--only", nargs="+", choices=VARIANTS, default=list(VARIANTS))
     args = parser.parse_args()
     for path in sorted(Path("data/detections").glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
-        frames = data["frames"][: args.frames]
+        frames = data["frames"][: args.frames][:: args.stride]
         print(f"\n{path.stem} ({len(frames)} frames)", flush=True)
         for name in args.only:
             r = run(frames, dict(VARIANTS[name]))

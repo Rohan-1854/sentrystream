@@ -132,11 +132,12 @@ class BatchingDetector(Detector):
 class SavedDetector(Detector):
     """Replays detections written by cache_detections.py, so a demo or test needs no GPU."""
 
-    def __init__(self, path: Path, start: int = 0):
+    def __init__(self, path: Path, start: int = 0, stride: int = 1):
         data = json.loads(path.read_text(encoding="utf-8"))
         self.names = {int(cls): name for cls, name in data["names"].items()}
-        self.frames = data["frames"]
-        self.next = start
+        # Every stride-th saved frame, starting with the first one not handled yet.
+        self.frames = data["frames"][-(-start // stride) * stride :: stride]
+        self.next = 0
 
     def detect(self, frames: list[np.ndarray]) -> list[list[Detection]]:
         rows = self.frames[self.next : self.next + len(frames)]

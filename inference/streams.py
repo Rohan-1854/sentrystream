@@ -25,7 +25,8 @@ from worker import StreamWorker
 HOME = (30.95, 75.60)
 
 
-def run(jobs: list[tuple[str, Path]], detector: BatchingDetector, kafka: str, frames: int | None) -> dict:
+def run(jobs: list[tuple[str, Path]], detector: BatchingDetector, kafka: str, frames: int | None,
+        stride: int) -> dict:
     """Run every (stream name, video) at once and report how well they kept up."""
     errors: list[BaseException] = []
     handled: list[int] = []
@@ -34,7 +35,8 @@ def run(jobs: list[tuple[str, Path]], detector: BatchingDetector, kafka: str, fr
         producer = Producer({"bootstrap.servers": kafka, "enable.idempotence": True, "compression.type": "gzip"})
         checkpoint = Checkpoint(Path("data/state") / f"{stream}.json")
         checkpoint.path.unlink(missing_ok=True)
-        workers.append(StreamWorker(stream, video, detector, producer, checkpoint, SimulatedFlight(*HOME), limit=frames))
+        workers.append(StreamWorker(stream, video, detector, producer, checkpoint, SimulatedFlight(*HOME),
+                                    limit=frames, stride=stride))
 
     def work(worker: StreamWorker) -> None:
         try:
@@ -66,22 +68,24 @@ def main() -> None:
     parser.add_argument("--clips", nargs="+", default=["busy-intersection", "intersection", "crossing", "roundabout"])
     parser.add_argument("--streams", nargs="+", type=int, help="measure with this many streams at once")
     parser.add_argument("--frames", type=int, help="stop each stream after this many frames")
+    parser.add_argument("--stride", type=int, default=2, help="analyse every n-th frame")
     parser.add_argument("--weights", default="data/weights/visdrone-yolo26n-best.pt")
     parser.add_argument("--size", type=int, default=1280)
+    parser.add_argument("--coarse", type=int, default=448, help="size of the extra look for large objects, 0 for none")
     parser.add_argument("--kafka", default="127.0.0.1:9094")
     parser.add_argument("--out", type=Path, help="add the measurements to this JSON file")
     args = parser.parse_args()
     videos = [(clip, Path("data/videos") / f"{clip}.mp4") for clip in args.clips]
-    detector = BatchingDetector(YoloDetector(args.weights, args.size, confidence=0.1))
+    detector = BatchingDetector(YoloDetector(args.weights, args.size, confidence=0.1, coarse=args.coarse))
     for count in (1, 2, 4):  # the first batches are slow, and CUDA warms up per thread
         for _ in range(3):
             detector.detect([np.zeros((720, 1280, 3), np.uint8)] * count)
     if not args.streams:
-        print(json.dumps(run(videos, detector, args.kafka, args.frames)))
+        print(json.dumps(run(videos, detector, args.kafka, args.frames, args.stride)))
         return
     for count in args.streams:
         jobs = [(f"bench-{i}", videos[i % len(videos)][1]) for i in range(count)]
-        result = {"size": args.size, "model": Path(args.weights).name, **run(jobs, detector, args.kafka, args.frames)}
+        result = {"size": args.size, "coarse": args.coarse, "stride": args.stride, "model": Path(args.weights).name, **run(jobs, detector, args.kafka, args.frames, args.stride)}
         print("RESULT", json.dumps(result), flush=True)
         if args.out:
             rows = json.loads(args.out.read_text(encoding="utf-8")) if args.out.exists() else []
