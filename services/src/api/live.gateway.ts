@@ -25,12 +25,13 @@ export class LiveGateway implements OnGatewayConnection, OnApplicationBootstrap,
     }
     const timer = setTimeout(() => socket.disconnect(true), SESSION_MS);
     socket.on('disconnect', () => clearTimeout(timer));
-    await socket.join('viewers'); // nothing is sent to sockets outside this room
+    // Nothing is sent to sockets outside these rooms. Phones ask for alerts only, to save data and battery.
+    await socket.join(socket.handshake.auth.alertsOnly === true ? 'alerts' : ['alerts', 'detections']);
     socket.emit('ready');
   }
 
   publish(event: 'detections' | 'alerts', body: unknown): void {
-    const room = this.server.to('viewers');
+    const room = this.server.to(event);
     // A slow viewer may miss boxes, which are out of date in a moment, but never an alert.
     (event === 'detections' ? room.volatile : room).emit(event, body);
   }

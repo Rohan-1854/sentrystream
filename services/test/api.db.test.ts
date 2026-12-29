@@ -121,8 +121,9 @@ describe.skipIf(!url)('api', () => {
   });
 
   it('counts incidents per hour without gaps', async () => {
-    const rows = (await (await call('GET', '/incidents/hourly?hours=3', { token: operator })).json()) as { count: number }[];
+    const rows = (await (await call('GET', '/incidents/hourly?hours=3', { token: operator })).json()) as { hour: string; count: number }[];
     expect(rows).toHaveLength(9);
+    expect(rows.every((r) => new Date(r.hour).getUTCMinutes() === 30)).toBe(true); // a full hour in India
     expect(rows.reduce((sum, r) => sum + r.count, 0)).toBe((await pool.query('SELECT count(*)::int AS n FROM incidents')).rows[0].n);
   });
 
@@ -137,6 +138,21 @@ describe.skipIf(!url)('api', () => {
     expect(await received).toEqual({ incidentId: 1 });
     expect(leaked).toEqual([]);
     good.close();
+  });
+
+  it('sends phones alerts but not every box', async () => {
+    const connect = (auth: object) => io(base, { path: '/live', auth: { token: operator, ...auth }, transports: ['websocket'], reconnection: false });
+    const [browser, phone] = [connect({}), connect({ alertsOnly: true })];
+    const got: string[] = [];
+    phone.on('detections', () => got.push('detections'));
+    await Promise.all([browser, phone].map((s) => new Promise<void>((r) => s.on('ready', () => r()))));
+    const seen = new Promise((r) => browser.on('detections', r));
+    const alerted = new Promise<void>((r) => phone.on('alerts', () => { got.push('alerts'); r(); }));
+    app.get(LiveGateway).publish('detections', { frame: 1 });
+    app.get(LiveGateway).publish('alerts', { incidentId: 2 }); // sent second, so boxes would have arrived first
+    await Promise.all([seen, alerted]);
+    expect(got).toEqual(['alerts']);
+    browser.close(); phone.close();
   });
 
   it('limits password guessing', async () => {
