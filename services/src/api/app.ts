@@ -11,6 +11,7 @@ import { IncidentsResolver } from './graphql.js';
 import { AuthGuard } from './guard.js';
 import { IncidentsService } from './incidents.js';
 import { LiveGateway } from './live.gateway.js';
+import { StreamsController } from './media.js';
 import { POOL } from './tokens.js';
 
 @Module({})
@@ -27,7 +28,7 @@ class ApiModule {
           context: ({ req }: { req: unknown }) => ({ req }),
         }),
       ],
-      controllers: [AuthController, IncidentsController, ZonesController, HealthController],
+      controllers: [AuthController, IncidentsController, ZonesController, StreamsController, HealthController],
       providers: [
         { provide: POOL, useValue: pool },
         { provide: AuthService, useFactory: () => new AuthService(pool) },

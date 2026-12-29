@@ -102,7 +102,7 @@ def main() -> None:
     parser.add_argument("--weights", default="yolo26n.pt")
     parser.add_argument("--kafka", default="localhost:9094")
     parser.add_argument("--state", type=Path, default=Path("data/state"))
-    parser.add_argument("--home", type=float, nargs=2, default=(28.6139, 77.2090), metavar=("LAT", "LON"))
+    parser.add_argument("--home", type=float, nargs=2, default=(30.95, 75.60), metavar=("LAT", "LON"))
     parser.add_argument("--fast", action="store_true", help="do not wait for real time")
     args = parser.parse_args()
     producer = Producer({"bootstrap.servers": args.kafka, "enable.idempotence": True, "compression.type": "gzip"})

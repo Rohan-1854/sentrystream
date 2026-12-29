@@ -1,0 +1,104 @@
+export interface User { id: number; username: string; role: 'admin' | 'operator' }
+export type Level = 'minor' | 'check' | 'serious';
+export interface Incident {
+  id: number; stream: string; zone: string; trackId: number; class: string; score: number; level: Level;
+  signals: string[]; lastVideoS: number; lat: number; lon: number; createdAt: string;
+  acknowledgedAt: string | null; acknowledgedBy: string | null;
+}
+export type Point = [number, number];
+export interface Zone { id: number; stream: string; name: string; polygon: Point[] }
+export interface Track { id: number; class: string; confidence: number; box: [number, number, number, number]; lat: number; lon: number }
+export interface Detections {
+  stream: string; run: string; frame: number; videoTime: number; sentAt: number;
+  telemetry: { lat: number; lon: number; altitude: number; heading: number; simulated: boolean }; tracks: Track[];
+}
+export interface AlertEvent { incidentId: number; stream: string; trackId: number; level: Level; score: number }
+export interface Search { stream?: string; level?: Level; open?: boolean; text?: string; before?: number; limit?: number }
+
+export class ApiError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+
+async function failure(response: Response): Promise<ApiError> {
+  const body = (await response.json().catch(() => null)) as { message?: string | string[] } | null;
+  const message = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
+  return new ApiError(response.status, message ?? `Request failed (${response.status})`);
+}
+
+/** Keeps the access token in memory only. The refresh token is in a cookie scripts cannot read. */
+export class Client {
+  private token: string | null = null;
+  private refreshing: Promise<User> | null = null;
+  onSignedOut: () => void = () => {};
+
+  async login(username: string, password: string): Promise<User> {
+    return this.accept(await fetch('/auth/login', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }),
+    }));
+  }
+
+  /** One refresh at a time, even across tabs: sending the same token twice would look like theft. */
+  refresh(): Promise<User> {
+    if (this.refreshing) return this.refreshing;
+    const work = async (): Promise<User> => {
+      try {
+        return await navigator.locks.request('sentrystream-refresh', async () => this.accept(await fetch('/auth/refresh', { method: 'POST' })));
+      } finally {
+        this.refreshing = null;
+      }
+    };
+    this.refreshing = work();
+    return this.refreshing;
+  }
+
+  async logout(): Promise<void> {
+    await fetch('/auth/logout', { method: 'POST' });
+    this.token = null;
+  }
+
+  async liveToken(): Promise<string> {
+    await this.refresh();
+    return this.token!;
+  }
+
+  async request(path: string, init: RequestInit = {}): Promise<Response> {
+    const send = () => fetch(path, { ...init, headers: { ...init.headers, authorization: `Bearer ${this.token}` } });
+    let response = await send();
+    if (response.status === 401) {
+      try {
+        await this.refresh();
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) this.onSignedOut();
+        throw error;
+      }
+      response = await send();
+    }
+    if (!response.ok) throw await failure(response);
+    return response;
+  }
+
+  async json<T>(path: string, init?: RequestInit): Promise<T> {
+    return (await (await this.request(path, init)).json()) as T;
+  }
+
+  post<T>(path: string, body: unknown, headers: Record<string, string> = {}): Promise<T> {
+    return this.json<T>(path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  }
+
+  async incidents(search: Search): Promise<Incident[]> {
+    const query = `query ($search: IncidentSearch) { incidents(search: $search) {
+      id stream zone trackId class score level signals lastVideoS lat lon createdAt acknowledgedAt acknowledgedBy } }`;
+    const reply = await this.post<{ data: { incidents: Incident[] } | null; errors?: { message: string }[] }>('/graphql', { query, variables: { search } });
+    if (!reply.data) throw new Error(reply.errors?.[0]?.message ?? 'Search failed');
+    return reply.data.incidents;
+  }
+
+  private async accept(response: Response): Promise<User> {
+    if (!response.ok) throw await failure(response);
+    const body = (await response.json()) as { accessToken: string; user: User };
+    this.token = body.accessToken;
+    return body.user;
+  }
+}
+
+export const client = new Client();
