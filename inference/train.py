@@ -22,13 +22,13 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--imgsz", type=int, default=640)
-    parser.add_argument("--workers", type=int, default=2)  # validation starts twice as many; 4 filled 16 GB of RAM
+    parser.add_argument("--workers", type=int, default=1)  # validation starts twice as many more; each uses about 0.7 GB of RAM
     parser.add_argument("--time-one-epoch", action="store_true")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
 
     if args.resume:
-        YOLO(RUNS / args.name / "weights" / "last.pt").train(resume=True)
+        YOLO(RUNS / args.name / "weights" / "last.pt").train(resume=True, workers=args.workers)
         return
 
     WEIGHTS.mkdir(parents=True, exist_ok=True)

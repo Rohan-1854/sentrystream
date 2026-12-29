@@ -1,14 +1,12 @@
 /** Needs PostgreSQL. Each run uses its own schema and removes it afterwards. */
-import { resolve } from 'node:path';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { migrate } from '../src/common/db.js';
 import type { DetectionMessage } from '../src/common/messages.js';
 import { relayOutbox } from '../src/events/outbox.js';
 import { processBatch } from '../src/events/processor.js';
+import { testDatabase } from './db.js';
 
 const url = process.env.DATABASE_URL;
-const schema = `test_${process.pid}_${Date.now()}`;
 
 const message = (frame: number, run = 'r1', x = 0.5): DetectionMessage => ({
   stream: 's', run, frame, videoTime: frame / 2, sentAt: 0,
@@ -17,20 +15,12 @@ const message = (frame: number, run = 'r1', x = 0.5): DetectionMessage => ({
 const messages = Array.from({ length: 30 }, (_, i) => message(i));
 
 describe.skipIf(!url)('processor', () => {
-  let admin: Pool;
   let pool: Pool;
+  let drop: () => Promise<void>;
   beforeAll(async () => {
-    admin = new Pool({ connectionString: url });
-    await admin.query(`CREATE SCHEMA ${schema}`);
-    pool = new Pool({ connectionString: url, options: `-c search_path=${schema}` });
-    await migrate(pool, resolve(import.meta.dirname, '../../infra/db'));
-    await migrate(pool, resolve(import.meta.dirname, '../../infra/db')); // running twice is harmless
+    ({ pool, drop } = await testDatabase(url!));
   });
-  afterAll(async () => {
-    await pool.end();
-    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
-    await admin.end();
-  });
+  afterAll(() => drop());
   beforeEach(async () => {
     await pool.query('TRUNCATE zones, incidents, outbox, stream_progress RESTART IDENTITY CASCADE');
     await pool.query(`INSERT INTO zones (stream, name, polygon) VALUES ('s', 'gate', '[[0.4,0.4],[0.6,0.4],[0.6,0.6],[0.4,0.6]]')`);
