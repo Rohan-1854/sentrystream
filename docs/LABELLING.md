@@ -1,6 +1,6 @@
 # Labelling guide
 
-150 frames in `data/labelling/images`, already pre-labelled by the model in `data/labelling/labels`.
+150 frames in `data/labelling/images`, already pre-labelled by the model in `data/labelling-import`.
 The job is to correct them, not to start from nothing.
 
 ## Open the frames
@@ -8,11 +8,11 @@ The job is to correct them, not to start from nothing.
 1. Go to https://www.makesense.ai and click **Get Started**. It runs inside the browser; the pictures are not uploaded.
 2. Drop in every picture from `data/labelling/images`, then choose **Object Detection**.
 3. Load the class names from the file `data/labelling/labels.txt`.
-4. Choose **Actions > Import Annotations > Multiple files in YOLO format**. Select `labels.txt` and every file in `data/labelling/labels`.
+4. Choose **Actions > Import Annotations > Multiple files in YOLO format**. Open `data/labelling-import`, press Ctrl+A to select all 151 files (150 frames and `labels.txt`), and confirm.
 
 ## Correct each frame
 
-- **Missing object:** draw a box. The `crossing` frames need this most: the model misses large, close cars.
+- **Missing object:** draw a box. The `crossing` frames need this most: some vehicles at the picture edge and most people are still missing.
 - **Wrong box:** delete it, for example a planter marked as a van.
 - **Wrong class:** change it. A pickup or goods vehicle is `truck`, a minibus or box-shaped car is `van`.
 - **People:** `pedestrian` is standing or walking. `people` is any other pose, such as sitting or riding.
