@@ -93,6 +93,18 @@ export class Client {
     return reply.data.incidents;
   }
 
+  /** Starts a report, waits for it, and returns the PDF. */
+  async report(hours: number, wait = 700): Promise<Blob> {
+    const { id } = await this.post<{ id: string }>('/reports', { hours }, { 'idempotency-key': crypto.randomUUID() });
+    for (let tries = 0; tries < 90; tries++) {
+      const { state } = await this.json<{ state: 'working' | 'ready' | 'failed' }>(`/reports/${id}`);
+      if (state === 'ready') return (await this.request(`/reports/${id}/file`)).blob();
+      if (state === 'failed') throw new Error('The report could not be made');
+      await new Promise((done) => setTimeout(done, wait));
+    }
+    throw new Error('The report is taking too long. Try again later.');
+  }
+
   private async accept(response: Response): Promise<User> {
     if (!response.ok) throw await failure(response);
     const body = (await response.json()) as { accessToken: string; user: User };

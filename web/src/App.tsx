@@ -3,6 +3,7 @@ import { io } from 'socket.io-client';
 import { Alerts } from './Alerts';
 import { type AlertEvent, client, type Detections, type User, type Zone } from './api';
 import { FrameBuffer } from './frames';
+import { Hourly } from './Hourly';
 import { LiveView } from './LiveView';
 import { MapView } from './MapView';
 
@@ -98,6 +99,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           )}
           </div>
           <MapView buffer={buffer} flagged={flagged} />
+          <Hourly version={version} />
         </div>
         <Alerts version={version} />
       </main>

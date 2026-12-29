@@ -81,15 +81,15 @@ export class IncidentsService {
     });
   }
 
-  /** Incidents per hour, including hours with none. */
+  /** Incidents per local hour, including hours with none. India is 5:30 ahead, so UTC hours would start at half past. */
   async hourly(hours: number): Promise<{ hour: Date; level: string; count: number }[]> {
     const { rows } = await this.pool.query<{ hour: Date; level: string; count: number }>(
       `SELECT h AS hour, l.level, count(i.id)::int AS count
-       FROM generate_series(date_trunc('hour', now()) - make_interval(hours => $1 - 1), date_trunc('hour', now()), '1 hour') h
+       FROM generate_series(date_trunc('hour', now(), $2) - make_interval(hours => $1 - 1), date_trunc('hour', now(), $2), '1 hour') h
        CROSS JOIN (VALUES ('minor'), ('check'), ('serious')) l (level)
        LEFT JOIN incidents i ON i.level = l.level AND i.created_at >= h AND i.created_at < h + interval '1 hour'
        GROUP BY h, l.level ORDER BY h, l.level`,
-      [hours],
+      [hours, process.env.TIME_ZONE ?? 'Asia/Kolkata'],
     );
     return rows;
   }

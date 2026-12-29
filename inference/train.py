@@ -18,6 +18,9 @@ WEIGHTS = ROOT / "data" / "weights"
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--data", default="VisDrone.yaml")
+    parser.add_argument("--start", type=Path, default=WEIGHTS / "yolo26n.pt", help="weights to start from")
+    parser.add_argument("--close-mosaic", type=int, default=10, help="last epochs with ordinary pictures")
     parser.add_argument("--name", default="visdrone-yolo26n")
     parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--batch", type=int, default=8)
@@ -34,8 +37,8 @@ def main() -> None:
 
     WEIGHTS.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
-    YOLO(WEIGHTS / "yolo26n.pt").train(
-        data="VisDrone.yaml",
+    YOLO(args.start).train(
+        data=args.data,
         epochs=1 if args.time_one_epoch else args.epochs,
         batch=args.batch,
         imgsz=args.imgsz,
@@ -45,6 +48,7 @@ def main() -> None:
         exist_ok=args.time_one_epoch,
         patience=args.patience,
         seed=0,
+        close_mosaic=args.close_mosaic,
         plots=not args.time_one_epoch,
     )
     print(f"finished in {(time.monotonic() - started) / 60:.1f} minutes")
