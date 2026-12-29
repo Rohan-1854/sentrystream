@@ -1,7 +1,86 @@
 name: sentrystream
 
+x-service: &service
+  image: sentrystream-services
+  init: true
+  restart: unless-stopped
+  environment: &service-env
+    DATABASE_URL: postgres://sentry:${POSTGRES_PASSWORD}@postgres:5432/sentrystream
+    KAFKA_BROKERS: kafka:9092
+    KAFKAJS_NO_PARTITIONER_WARNING: "1"
+    REDIS_URL: redis://redis:6379
+
 # Ports are bound to 127.0.0.1 so nothing is reachable from the network.
 services:
+  web:
+    build: { context: ., dockerfile: web/Dockerfile }
+    restart: unless-stopped
+    # Set WEB_BIND=0.0.0.0 to open the dashboard and the phone app from the same Wi-Fi.
+    ports: ["${WEB_BIND:-127.0.0.1}:8080:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile }
+    environment:
+      <<: *service-env
+      HOST: 0.0.0.0
+      TRUST_PROXY: "1"
+      JWT_SECRET: ${JWT_SECRET:?copy .env.example to .env first}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?copy .env.example to .env first}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?copy .env.example to .env first}
+      MEDIA_DIR: /data/videos
+      REPORTS_DIR: /data/reports
+    volumes: ["./data/videos:/data/videos:ro", "reports:/data/reports"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  events:
+    <<: *service
+    command: ["node", "dist/events/main.js"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  jobs:
+    <<: *service
+    command: ["node", "dist/jobs/main.js"]
+    environment:
+      <<: *service-env
+      REPORTS_DIR: /data/reports
+    volumes: ["reports:/data/reports"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  notify:
+    <<: *service
+    command: ["node", "dist/notify/main.js"]
+    environment:
+      <<: *service-env
+      RABBITMQ_URL: amqp://sentry:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+    depends_on:
+      api: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  # Stands in for the drones. Stop it to run the real model with inference/streams.py.
+  replay:
+    build: { context: ., dockerfile: inference/Dockerfile.replay }
+    init: true
+    restart: unless-stopped
+    command: ["python", "-u", "replay.py", "--kafka", "kafka:9092", "--videos", "/data/videos", "--detections", "/data/detections", "--state", "/state"]
+    volumes: ["./data/videos:/data/videos:ro", "./data/detections:/data/detections:ro"]
+    depends_on:
+      events: { condition: service_started }
+
   kafka:
     image: apache/kafka:3.9.1
     ports: ["127.0.0.1:9094:9094"]
@@ -64,7 +143,23 @@ services:
       timeout: 5s
       retries: 12
 
+  rabbitmq:
+    image: rabbitmq:4.1-alpine
+    hostname: rabbitmq # its data folder is named after the host
+    ports: ["127.0.0.1:5673:5672"]
+    environment:
+      RABBITMQ_DEFAULT_USER: sentry
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?copy .env.example to .env first}
+    volumes: [rabbitmq-data:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
 volumes:
+  reports:
+  rabbitmq-data:
   kafka-data:
   pg-data:
   redis-data:

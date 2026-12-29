@@ -1,0 +1,26 @@
+name: Load test
+# Started by hand from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      streams: { description: Number of streams, default: "8", type: string }
+      frames: { description: Frames per stream, default: "2000", type: string }
+
+permissions: { contents: read }
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Passed through the environment, so a typed value is never run as a command.
+      STREAMS: ${{ inputs.streams }}
+      FRAMES: ${{ inputs.frames }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait api events
+      - run: docker compose exec -T events node dist/tools/load-test.js --streams "$STREAMS" --frames "$FRAMES" | tee result.json
+      - run: '{ echo "### Load test"; echo "\`\`\`json"; cat result.json; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+      - if: always()
+        run: docker compose logs --tail 100 events kafka

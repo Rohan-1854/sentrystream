@@ -51,7 +51,7 @@ describe('session', () => {
     await session.login('192.168.1.5', 'op', 'pw');
     await Promise.all([1, 2, 3].map(() => session.post('/x', {})));
     expect(refreshes).toBe(1);
-    expect(JSON.parse(vault.value!)).toMatchObject({ server: 'http://192.168.1.5:3000', refreshToken: 'r2' });
+    expect(JSON.parse(vault.value!)).toMatchObject({ server: 'http://192.168.1.5:8080', refreshToken: 'r2' });
   });
 
   it('stays logged in without a connection, but not after the session has ended', async () => {
@@ -65,6 +65,6 @@ describe('session', () => {
   });
 
   it('completes the server address', () => {
-    expect(['192.168.1.5', 'http://pc:4000/', 'https://api.example.com'].map(serverAddress)).toEqual(['http://192.168.1.5:3000', 'http://pc:4000', 'https://api.example.com']);
+    expect(['192.168.1.5', 'http://pc:4000/', 'https://api.example.com'].map(serverAddress)).toEqual(['http://192.168.1.5:8080', 'http://pc:4000', 'https://api.example.com']);
   });
 });

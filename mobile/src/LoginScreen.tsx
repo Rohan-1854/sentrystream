@@ -22,7 +22,7 @@ export function LoginScreen({ session, onLogin }: { session: Session; onLogin: (
     <KeyboardAvoidingView behavior="padding" style={styles.form}>
       <Text accessibilityRole="header" style={styles.title}>SentryStream</Text>
       <Text style={styles.label}>Server address</Text>
-      <TextInput {...field} accessibilityLabel="Server address" value={server} onChangeText={setServer} placeholder="192.168.1.10:3000" keyboardType="url" />
+      <TextInput {...field} accessibilityLabel="Server address" value={server} onChangeText={setServer} placeholder="192.168.1.10:8080" keyboardType="url" />
       <Text style={styles.label}>Username</Text>
       <TextInput {...field} accessibilityLabel="Username" value={username} onChangeText={setUsername} autoComplete="username" />
       <Text style={styles.label}>Password</Text>

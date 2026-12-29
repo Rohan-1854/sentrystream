@@ -4,6 +4,7 @@ import { APP_GUARD, NestFactory } from '@nestjs/core';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ThrottlerModule } from '@nestjs/throttler';
 import cookieParser from 'cookie-parser';
+import type { Express } from 'express';
 import type { Pool } from 'pg';
 import { AuthService } from './auth.js';
 import { AuthController, HealthController, IncidentsController, ZonesController } from './controllers.js';
@@ -43,6 +44,8 @@ class ApiModule {
 
 export async function createApi(pool: Pool, quiet = false): Promise<INestApplication> {
   const app = await NestFactory.create(ApiModule.with(pool), quiet ? { logger: false } : {});
+  // Behind the web server every request comes from it, so login limits need the visitor's own address.
+  if (process.env.TRUST_PROXY) (app.getHttpAdapter().getInstance() as Express).set('trust proxy', Number(process.env.TRUST_PROXY));
   app.use(cookieParser());
   app.enableShutdownHooks();
   return app;

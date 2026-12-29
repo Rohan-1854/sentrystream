@@ -1,0 +1,41 @@
+{
+  "val-visdrone": {
+    "car": 14064,
+    "auto": 1577,
+    "truck": 750,
+    "van": 1975,
+    "person": 10632,
+    "motor": 4886,
+    "bicycle": 1287,
+    "bus": 251
+  },
+  "val-india": {
+    "motor": 1852,
+    "bicycle": 76,
+    "truck": 512,
+    "auto": 728,
+    "car": 977,
+    "bus": 125,
+    "van": 39
+  },
+  "train (VisDrone)": {
+    "car": 47874,
+    "van": 8142,
+    "truck": 4329,
+    "auto": 2695,
+    "person": 29903,
+    "motor": 9528,
+    "bicycle": 3380,
+    "bus": 1903
+  },
+  "train (UVH-26)": {
+    "car": 4892,
+    "auto": 3183,
+    "truck": 2383,
+    "motor": 9341,
+    "person": 3645,
+    "van": 250,
+    "bus": 656,
+    "bicycle": 386
+  }
+}

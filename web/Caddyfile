@@ -1,0 +1,22 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	encode gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	@api path /auth/* /graphql /incidents/* /zones /zones/* /streams /streams/* /reports /reports/* /live/*
+	handle @api {
+		reverse_proxy api:3000
+	}
+	handle {
+		root * /srv
+		file_server
+	}
+}

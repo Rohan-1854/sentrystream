@@ -15,7 +15,7 @@ interface Reply { accessToken: string; refreshToken: string; user: User }
 export function serverAddress(text: string): string {
   const trimmed = text.trim().replace(/\/+$/, '');
   const url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`);
-  return url.port || url.protocol === 'https:' ? url.origin : `${url.origin}:3000`;
+  return url.port || url.protocol === 'https:' ? url.origin : `${url.origin}:8080`;
 }
 
 /** Logs in, keeps tokens fresh, and signs every request. */

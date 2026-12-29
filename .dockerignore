@@ -1,0 +1,9 @@
+**
+!services
+!web
+!inference
+!infra
+**/node_modules
+**/dist
+**/__pycache__
+**/*.log

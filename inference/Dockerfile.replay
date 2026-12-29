@@ -1,0 +1,9 @@
+# Plays saved detections, so the whole system runs without a graphics card.
+FROM python:3.12-slim
+WORKDIR /app
+RUN pip install --no-cache-dir confluent-kafka==2.16.2 numpy==2.5.5 opencv-python-headless==5.1.0.95
+COPY inference/sentry ./sentry
+COPY inference/worker.py inference/replay.py ./
+RUN useradd --create-home app && mkdir /state && chown app /state
+USER app
+CMD ["python", "-u", "replay.py"]
