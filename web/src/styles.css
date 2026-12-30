@@ -1,4 +1,4 @@
-:root { color-scheme: dark; --bg: #12191c; --panel: #1a2428; --line: #2d3b41; --text: #e6edee; --soft: #9db0b5; --accent: #6fd3c7; --red: #ff6b6b; --amber: #f3b94d; font: 15px/1.5 system-ui, 'Segoe UI', sans-serif; }
+:root { color-scheme: dark; --bg: #09111d; --panel: #101e2c; --line: #2c4255; --text: #e6edee; --soft: #aec2d3; --accent: #68e4ce; --red: #ff6b6b; --amber: #f3b94d; font: 15px/1.5 system-ui, 'Segoe UI', sans-serif; }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--bg); color: var(--text); }
 h1 { font-size: 1.05rem; letter-spacing: .01em; } h2 { font-size: 1rem; }
@@ -13,7 +13,7 @@ ul { list-style: none; padding: 0; }
 .error { color: var(--red); } .banner { padding: .5rem 1rem; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
 nav { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1; }
-.link { color: var(--amber); } .link.on { color: var(--soft); }
+.link { color: var(--amber); } .link.on { color: var(--accent); }
 .dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem; padding: 1rem; align-items: start; }
 .left { display: grid; gap: 1rem; min-width: 0; }
 .feed { display: grid; gap: .8rem; align-content: start; min-width: 0; }
@@ -57,3 +57,49 @@ nav { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1; }
   .map-canvas { height: min(66vh, 40vw); }
 }
 @media (max-width: 900px) { .dashboard { grid-template-columns: minmax(0, 1fr); } .alerts ul { max-height: none; } }
+
+/* Keep motion away from the replay and its annotation layer. */
+h1, .source, .link { display: flex; align-items: center; gap: .65rem; }
+h1 svg { color: var(--accent); }
+header { background: #0e1926; padding: .9rem 1.25rem; }
+nav button[aria-pressed=true] { background: #143337; }
+button:not(:disabled):hover { filter: brightness(1.15); border-color: var(--accent); }
+button, input:not([type=checkbox]), select { border-radius: .55rem; min-height: 2.75rem; }
+.link::before { content: ''; width: .5rem; height: .5rem; background: currentColor; border-radius: 50%; }
+.feed, .alerts { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; min-width: 0; }
+.source { flex-wrap: wrap; justify-content: space-between; color: var(--soft); font-size: .9rem; }
+.source strong { color: var(--accent); letter-spacing: .08em; font-size: .8rem; text-transform: uppercase; }
+.feed > .empty { display: grid; place-items: center; align-content: center; gap: 1rem; min-height: 14rem; }
+.status { background: #06101aea; }
+.login { position: relative; isolation: isolate; overflow: hidden; min-height: 100svh;
+  background: radial-gradient(ellipse at 16% 54%, #0e454b, transparent 48%),
+              radial-gradient(ellipse at 90% 40%, #182d5a, transparent 50%), #060e19; }
+.signal { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.signal svg { width: 100%; height: 100%; fill: none; stroke: #65dece; stroke-width: .85; }
+.login form { width: min(26rem,100%); padding: clamp(1.3rem,5vw,2.25rem); gap: 1.2rem;
+  background: #0b1826fa; border: 1px solid #385069; border-radius: 1.35rem; box-shadow: 0 30px 100px #01070fb0; }
+.login h1 { font-size: 1.65rem; letter-spacing: -.04em; }
+.login .hint { margin-top: -.8rem; font-size: .98rem; }
+.login input, .login button { min-width: 0; width: 100%; min-height: 3.1rem; }
+.login label { gap: .45rem; font-size: .94rem; }
+.login input { border-color: #40576c; font-size: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .signal { animation: settle 3.8s ease-out both; }
+  .login form, .feed { animation: enter .42s ease-out both; }
+  button { transition: background-color .18s, border-color .18s; }
+}
+@keyframes settle { from { opacity: .15; transform: scale(1.13); } to { opacity: .75; transform: scale(1); } }
+@keyframes enter { from { opacity: .25; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.jump { display: none; }
+#alerts { scroll-margin-top: 1rem; }
+.hourly details { overflow-x: auto; }
+@media (max-width: 640px) {
+  header, .dashboard { padding: .75rem; }
+  .jump { display: inline-block; color: var(--accent); padding: .65rem 0; }
+  header nav { order: 4; flex-basis: 100%; }
+  header h1 { margin-right: auto; }
+  header span:not(.link) { display: none; }
+  .feed, .alerts { padding: .75rem; }
+  .feed button, .alerts button, nav button { min-height: 44px; }
+  .left { grid-template-columns: minmax(0, 1fr); }
+}

@@ -8,6 +8,12 @@ import { Hourly } from './Hourly';
 import { LiveView } from './LiveView';
 import { MapView } from './MapView';
 
+function Brand() {
+  return <h1><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
+    <path d="M3 18V14M9 24V8M15 29V3M21 23V9M27 19V13" />
+  </svg>SentryStream</h1>;
+}
+
 function Login({ onLogin }: { onLogin: (user: User) => void }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -20,18 +26,29 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   };
   return (
     <main className="login">
+      <div className="signal" aria-hidden="true">
+        <svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice">
+          {Array.from({length: 52}, (_, i) => (
+            <path key={i} opacity={0.2 + i / 85} d={`M-20 ${320+i*4} C260 ${-180+i*13} 400 ${790-i*12} 730 ${310+i*3} S1100 ${100+i*10} 1240 340`} />
+          ))}
+        </svg>
+      </div>
       <form onSubmit={(e) => void submit(e)}>
-        <h1>SentryStream</h1>
+        <Brand />
+        <p className="hint">Sign in to review replays and alerts.</p>
         <label>Username<input name="username" autoComplete="username" required autoFocus /></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
         {error && <p role="alert" className="error">{error}</p>}
-        <button disabled={busy}>Log in</button>
+        <button disabled={busy}>{busy ? 'Signing in...' : 'Log in'}</button>
       </form>
     </main>
   );
 }
 
 function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const [source, setSource] = useState('');
+  const [pending, setPending] = useState(true);
+  const [attempt, retry] = useState(0);
   const [streams, setStreams] = useState<string[]>([]);
   const [stream, setStream] = useState('');
   const [zones, setZones] = useState<Zone[]>([]);
@@ -45,15 +62,27 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
     client.json<Zone[]>('/zones').then(setZones).catch((e: Error) => setError(e.message));
   }, []);
   useEffect(() => {
-    // Opens on a camera that has a zone, because that is where alerts come from.
-    Promise.all([client.json<string[]>('/streams'), client.json<Zone[]>('/zones')]).then(([names, found]) => {
-      setStreams(names); setZones(found);
-      setStream((s) => s || names.find((n) => found.some((z) => z.stream === n)) || names[0] || '');
-    }).catch((e: Error) => setError(e.message));
-  }, []);
+    let active = true;
+    setPending(true);
+    setError('');
+    Promise.all([client.request('/streams').then(async response => ({
+      names: await response.json() as string[],
+      synthetic: response.headers.get('X-Replay-Source') === 'synthetic',
+    })), client.json<Zone[]>('/zones')]).then(([{ names, synthetic }, found]) => {
+      if (!active) return;
+      setSource(synthetic ? 'Synthetic replay' : 'Recorded replay');
+      setStreams(names);
+      setZones(found);
+      setStream(names.find(n => found.some(z => z.stream === n)) || names[0] || '');
+    }).catch((e: Error) => {
+      if (active) setError(e.message);
+    }).finally(() => { if (active) setPending(false); });
+    return () => { active = false; };
+  }, [attempt]);
 
   useEffect(() => {
     if (!stream) return;
+    setConnected(false);
     let run = '';
     setFlagged(new Set());
     const socket = io({ path: '/live', auth: (send) => { client.liveToken().then((token) => send({ token }), () => send({})); } });
@@ -82,11 +111,12 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   return (
     <>
       <header>
-        <h1>SentryStream</h1>
+        <Brand />
         <nav aria-label="Streams">
           {streams.map((s) => <button key={s} aria-pressed={s === stream} onClick={() => setStream(s)}>{s}</button>)}
         </nav>
-        <span className={connected ? 'link on' : 'link'}>{connected ? 'Connected' : 'Reconnecting'}</span>
+        {stream && <span role="status" className={connected ? 'link on' : 'link'}>{connected ? 'Connected' : 'Connecting...'}</span>}
+        <a className="jump" href="#alerts">Alerts</a>
         <span>{user.username}</span>
         <button className="quiet" onClick={onLogout}>Log out</button>
       </header>
@@ -94,8 +124,14 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
       <main className="dashboard">
         <div className="left">
           <div className="feed">
+          {stream && <div className="source"><strong>{source}</strong>Simulated positions</div>}
           {stream ? <LiveView key={stream} stream={stream} buffer={buffer} flagged={flagged} zones={shown} canEdit={user.role === 'admin'} onZonesChanged={loadZones} />
-            : <p className="empty">No streams yet. Put .mp4 files in data/videos.</p>}
+            : <div className="empty" role="status">
+              {pending ? 'Loading replays...' : <>
+                {error ? 'Could not load replays.' : 'No replay clips found.'}
+                <button className="quiet" onClick={() => retry(n => n + 1)}>Try again</button>
+              </>}
+            </div>}
           {shown.length > 0 && (
             <ul className="zones" aria-label="Zones">
               {shown.map((z) => <li key={z.id}>{z.name}{user.role === 'admin' && <button className="quiet" aria-label={`Remove ${z.name}`} onClick={() => void removeZone(z.id)}>Remove</button>}</li>)}
@@ -118,7 +154,7 @@ export function App() {
     client.onSignedOut = () => setUser(null);
     client.refresh().then(setUser, () => setUser(null));
   }, []);
-  if (user === undefined) return null;
+  if (user === undefined) return <main className="login" role="status">Opening SentryStream...</main>;
   if (user === null) return <Login onLogin={setUser} />;
   return <Dashboard user={user} onLogout={() => void client.logout().finally(() => setUser(null))} />;
 }
