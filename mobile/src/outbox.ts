@@ -9,6 +9,8 @@ export interface Store { load(): Promise<string | null>; save(value: string): Pr
  */
 export class Outbox {
   private items: Pending[] = [];
+  private initialized = false;
+  private storage = Promise.resolve();
   private flushing: Promise<void> | null = null;
 
   constructor(
@@ -17,26 +19,38 @@ export class Outbox {
     private readonly newKey: () => string,
   ) {}
 
-  async open(): Promise<void> {
-    this.items = JSON.parse((await this.store.load()) ?? '[]') as Pending[];
+  // Serialize local reads and writes only. Network delays must not block new acknowledgements.
+  private local(action: () => Promise<void>): Promise<void> {
+    const result = this.storage.then(action);
+    this.storage = result.catch(() => undefined); // propagate the error to this caller, allow later retries
+    return result;
   }
+
+  private async restore(): Promise<void> {
+    if (this.initialized) return;
+    this.items = JSON.parse((await this.store.load()) ?? '[]') as Pending[];
+    this.initialized = true;
+  }
+
+  open(): Promise<void> { return this.local(() => this.restore()); }
 
   has(incidentId: number): boolean { return this.items.some((i) => i.incidentId === incidentId); }
   get size(): number { return this.items.length; }
 
-  async add(incidentId: number): Promise<void> {
-    if (this.has(incidentId)) return;
-    this.items = [...this.items, { incidentId, key: this.newKey() }];
-    await this.save();
+  add(incidentId: number): Promise<void> {
+    return this.local(async () => {
+      await this.restore();
+      if (!this.has(incidentId)) await this.save([...this.items, { incidentId, key: this.newKey() }]);
+    });
   }
 
-  async clear(): Promise<void> { this.items = []; await this.save(); }
+  clear(): Promise<void> { return this.local(() => this.save([])); }
 
   /** Sends in order and stops at the first connection problem. */
   flush(): Promise<void> {
     return (this.flushing ??= (async () => {
-      await null; // with nothing to send, `finally` would otherwise run before `flushing` is set, and block it for good
       try {
+        await this.open();
         while (this.items[0]) {
           const item = this.items[0];
           try {
@@ -46,8 +60,9 @@ export class Outbox {
             const settled = error instanceof ApiError && (error.status === 404 || error.status === 409);
             if (!settled) throw error;
           }
-          this.items = this.items.filter((i) => i !== item);
-          await this.save();
+          await this.local(async () => {
+            if (this.items.includes(item)) await this.save(this.items.filter((i) => i !== item));
+          });
         }
       } finally {
         this.flushing = null;
@@ -55,5 +70,9 @@ export class Outbox {
     })());
   }
 
-  private save(): Promise<void> { return this.store.save(JSON.stringify(this.items)); }
+  private async save(next: Pending[]): Promise<void> {
+    await this.store.save(JSON.stringify(next));
+    this.items = next;
+    this.initialized = true;
+  }
 }
