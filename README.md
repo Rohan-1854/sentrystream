@@ -2,7 +2,8 @@
 
 SentryStream plays several recorded drone feeds as if they were live, finds and follows people and vehicles in them, and
 raises an alert when one enters a restricted zone or stays in it. It misses some, mostly small ones. Operators see the feeds, a map and the alerts live in the browser,
-and acknowledge alerts from an Android app, which has not been tried on a phone yet.
+and acknowledge alerts from an Android app, which opens and logs in on a real phone; its offline mode
+has only been tested in code so far.
 
 It runs on one laptop with a 4 GB graphics card.
 
@@ -61,7 +62,8 @@ same alerts as an undisturbed run
 **All feeds share one model.** Frames that arrive within 4 ms of each other go through the graphics card together.
 
 **Alerts have a score.** Moving toward a zone gives 10 points, three or more people together 30, being first seen
-inside it 30, staying over 10 seconds 30, and entering 60. From 30 points an operator should check, and from 60 it is serious.
+inside it 30, staying over 10 seconds 30, and entering 60. From 30 points the level is "check", and from 60 "serious". These are fixed rules tried on
+recorded and drawn clips, not proven thresholds.
 
 **Kafka, BullMQ and RabbitMQ each have a job.** Kafka carries the ordered stream of detections and can replay it. BullMQ
 runs report jobs, and the PDF is drawn in a worker thread so the event loop stays free. RabbitMQ delivers

@@ -32,7 +32,7 @@ async function render({ path, title, from, to, rows }: ReportData): Promise<void
     doc.font('Helvetica-Bold').fontSize(10).fillColor(row.level === 'serious' ? '#b3261e' : '#000')
       .text(plain(`#${row.id}  ${row.level}  ${row.class} at ${row.zone}`));
     doc.font('Helvetica').fontSize(9).fillColor('#333')
-      .text(plain(`${time(row.createdAt)}, ${row.stream}. Score ${row.score}: ${row.signals.join(', ')}. ${row.acknowledgedBy ? `Seen by ${row.acknowledgedBy}` : 'Open'}.`))
+      .text(plain(`${time(row.createdAt)}, ${row.stream}. Score ${row.score}: ${row.signals.map((s) => (s === 'inside' ? 'first seen inside' : s)).join(', ')}. ${row.acknowledgedBy ? `Seen by ${row.acknowledgedBy}` : 'Open'}.`))
       .moveDown(0.6);
   }
   doc.moveDown().fontSize(8).fillColor('#666').text('Positions in SentryStream are simulated. Detections are made by a model and can be wrong.');

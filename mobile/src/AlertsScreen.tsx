@@ -4,7 +4,7 @@ import type { Incident, Level, Session } from './session';
 import { colors } from './theme';
 import { useAlerts } from './useAlerts';
 
-const SIGNALS: Record<string, string> = { entered: 'Entered the zone', inside: 'Found inside the zone', loitering: 'Stayed over 10 seconds', group: 'Three or more people', approaching: 'Moving toward the zone' };
+const SIGNALS: Record<string, string> = { entered: 'Entered the zone', inside: 'First seen inside the zone', loitering: 'Stayed over 10 seconds', group: 'Three or more people', approaching: 'Moving toward the zone' };
 const LEVELS: Record<Level, string> = { serious: 'Serious', check: 'Check', minor: 'Minor' };
 
 const Row = memo(function Row({ item, onAcknowledge }: { item: Incident; onAcknowledge: (id: number) => Promise<void> }) {

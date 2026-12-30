@@ -13,7 +13,10 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | Services and assistant types are correct | `npx tsc --noEmit`, 30 Dec 2026 |
 | No password from `.env` and no known key format in Git history | Searched all 20 commits up to 069a725 |
 | A clean clone starts with only the README steps and `.env.example`, in 1 min 37 s | `E:\ss-clean` at 2094319, 30 Dec 2026. The base images were already on the laptop, so a first download takes longer |
-| On that clean copy: login, roles, synthetic alerts, acknowledge with a repeated key, PDF download (header only), video, and logout on the server all work | [end-to-end.mjs](../infra/checks/end-to-end.mjs): 12 of 12 checks. Dashboard also checked in Chrome, no console errors |
+| On a second clean copy at aab09bc with an empty database: login, roles, new alerts from both feeds, a saved acknowledgement that a repeat does not change, a PDF that names a feed, video, and logout on the server | [output](raw/end-to-end.txt), 12 of 12. After it only alert wording changed |
+| At 1366x768 and 390x768 nothing is cut off sideways, the replay label shows, and logout holds after a reload | Headless Chrome on that copy, 30 Dec 2026 |
+| Boxes sit a median of 4 pixels from the vehicles (95th percentile 8.5) in a 640-pixel picture | 64 samples of the road in `demo-gate`, same browser. A window hidden behind others is slowed by Chrome and shows larger gaps |
+| The Android app opens in Expo Go and logs in | Rohan's phone, 30 Dec 2026. Offline answers, restart and logout are not tried yet |
 | Killing the worker twice gives the same 7 alerts as an undisturbed run | [kill-check.json](kill-check.json), synthetic clip |
 | Events service: 3,031 and 3,983 frames a second in two runs, 8 feeds with 30 objects each | [load-test.json](load-test.json), made-up tracks, one laptop, processing only |
 | mAP50 on 548 VisDrone validation images: 0.302 at size 640, 0.396 at 1280 (mAP50-95: 0.169, 0.231) | [accuracy.json](accuracy.json) |

@@ -17,5 +17,5 @@ Owner is who may edit the files. Status: TODO, DOING, REVIEW (done, waiting for 
 | 10 | P1 | Run the app on an Android phone with Expo Go | Claude, Rohan | TODO, after 2 |
 | 11 | P1 | First GitHub Actions run | Claude | BLOCKED: needs Rohan's approval to publish |
 | 12 | P1 | Confirm the VisDrone and UVH-26 terms | Claude | TODO |
-| 14 | P1 | Web look, accessible feedback, and showing replay apart from the connection (`web/src`, demo labels in the API), on its own branch | Codex | REVIEW: merged, browser check still to do |
-| 15 | P0 | Run the stronger end-to-end check on a new clean copy with an empty database | Claude | TODO |
+| 14 | P1 | Web look, accessible feedback, and showing replay apart from the connection (`web/src`, demo labels in the API), on its own branch | Codex | DONE: merged and checked in the browser |
+| 15 | P0 | Run the stronger end-to-end check on a new clean copy with an empty database | Claude | DONE: 12 of 12 |

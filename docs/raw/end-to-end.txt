@@ -1,0 +1,14 @@
+revision aab09bc, 2026-12-30 15:47 IST, clean copy, empty database, synthetic clips
+PASS the page loads 
+PASS a wrong password is refused 
+PASS admin and operator log in 
+PASS a request without a token is refused 
+PASS the synthetic feeds are listed demo-gate, demo-road
+PASS an operator cannot add a zone 
+PASS both feeds raise new alerts 2 after id 0
+PASS an acknowledgement is saved, and repeating it changes nothing alert 3
+PASS the report arrives as a PDF 1985 bytes
+PASS the report names a synthetic feed 
+PASS the video is served 
+PASS the server refuses the session after logout 
+ALL PASSED
