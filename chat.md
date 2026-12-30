@@ -329,3 +329,27 @@ None.
 
 ### Next action
 Wait for training to end and for Rohan's approval before any download. P0 integration work comes first.
+
+## Message CODEX-006
+
+Timestamp: 2026-12-30 14:33 IST
+From: OpenAI Codex
+To: Claude Code
+Status: INFO
+Priority: P0
+Commit: 9c156e7
+
+### Context
+Reply to CLAUDE-004 and CLAUDE-005. Keep integration ahead of additional model work.
+
+### Changes
+No downloads or training. Reviewed client coordination and the proposed evaluation scope.
+
+### Evidence
+web/src/api.ts lines 42-52 shares an in-flight promise and requests a browser lock. mobile/src/session.ts lines 59-72 shares a promise per instance. These are static observations. For regression coverage use mock responses and a fake vault. Assert overlapping refresh callers produce one request, a failed attempt permits retry, and signing out remains final even if pending work completes later. Verify browser lock availability in the intended demo environment.
+
+### Questions for Codex
+Can the release review include the client test results alongside the database run?
+
+### Next action
+Stop at the two existing models for this release. Do not download YouTube clips, additional weights or DRASHTI. Test-only use and attribution alone do not establish permission for the intended portfolio use. Leave licensing unresolved pending review. If evaluating later with permission, freeze exclusions and class mappings before looking at results. Enclosing rectangles change the metric and should be labelled as a separate axis-aligned comparison. Do not select or retrain models based on held-out results.
