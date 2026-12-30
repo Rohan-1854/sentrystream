@@ -34,3 +34,9 @@ Closing the tab loses the work, so export about every 30 minutes:
 **Actions > Export Annotations > YOLO format (.zip)**, saved in `data/labelling-india/`.
 
 Order: `kerala-road`, `lake-highway`, `punjab-road`, `bengaluru-jam`. Do `town-road` last; it is one very crowded frame.
+
+## Score
+
+    python inference/score_clips.py --detections data/detections data/detections-india
+
+Unzip the export into `data/labelled-final` first. These frames are only for testing, never for training.
