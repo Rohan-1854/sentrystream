@@ -14,13 +14,13 @@ export interface Options { prefix?: string; retryMs?: number; attempts?: number 
  *            | failed: wait in `retry`, whose messages expire back into `send`
  *            | failed too often: kept in `failed` for a person to look at
  *
- * A message is acknowledged only after its result is stored, so a crash repeats work but never loses it.
+ * A crash can repeat an external delivery before its result has been saved.
  */
 export class Notifier {
   private readonly names: { send: string; retry: string; failed: string };
   private readonly retryMs: number;
   private readonly attempts: number;
-  private readonly sending = new Set<number>();
+  private readonly sending = new Map<number, Promise<void>>();
 
   private constructor(
     private readonly pool: Pool,
@@ -69,11 +69,23 @@ export class Notifier {
   private async handle(message: ConsumeMessage, deliver: Deliver): Promise<void> {
     const id = Number(message.content.toString());
     if (!Number.isSafeInteger(id)) return this.publish(this.names.failed, message.content.toString());
-    // A repeat can arrive before the first copy is finished. Dropping it loses nothing: the first is not acknowledged yet.
-    // This covers one worker process, which is how compose runs it.
-    if (this.sending.has(id)) return;
-    this.sending.add(id);
-    try { await this.send(id, deliver); } finally { this.sending.delete(id); }
+    const active = this.sending.get(id);
+    // A fresh duplicate is covered by the unacknowledged original. A dead-lettered
+    // retry can return before its predecessor finishes writing the failure.
+    const deaths: unknown = message.properties.headers?.['x-death'];
+    const retry = Array.isArray(deaths) && deaths.some((entry) =>
+      entry?.queue === this.names.retry && entry.reason === 'expired');
+    if (active && !retry) return;
+
+    // Serialize only this incident within this worker. If the earlier operation
+    // fails, both messages follow the normal negative acknowledgement path.
+    const pending = (active ?? Promise.resolve()).then(() => this.send(id, deliver));
+    this.sending.set(id, pending);
+    try {
+      await pending;
+    } finally {
+      if (this.sending.get(id) === pending) this.sending.delete(id);
+    }
   }
 
   private async send(id: number, deliver: Deliver): Promise<void> {
