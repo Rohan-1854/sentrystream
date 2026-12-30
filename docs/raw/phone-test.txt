@@ -1,0 +1,28 @@
+17:15:48 watching
+17:16:15 POST /auth/login 200
+17:19:05 POST /auth/login 200
+17:19:05 live connection
+17:19:05 POST /auth/refresh 200
+17:20:16 live connection
+17:20:16 POST /auth/refresh 200
+17:22:11 live connection
+17:22:11 POST /auth/refresh 200
+17:23:49 live connection
+17:23:49 POST /auth/refresh 200
+17:24:58 live connection
+17:24:58 POST /auth/refresh 200
+17:24:59 live connection
+17:25:00 POST /auth/refresh 200
+17:27:25 live connection
+17:27:26 POST /auth/refresh 200
+17:27:57 POST /auth/refresh 200
+17:27:58 POST /incidents/8320/acknowledge 200
+17:27:58 live connection
+17:27:58 POST /incidents/8325/acknowledge 200
+17:27:58 POST /auth/refresh 200
+17:27:58 POST /incidents/8535/acknowledge 200
+17:27:58 POST /incidents/8534/acknowledge 200
+17:28:55 live connection
+17:28:55 POST /auth/refresh 200
+17:28:55 POST /incidents/8532/acknowledge 200
+17:29:02 POST /auth/logout 204

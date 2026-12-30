@@ -7,7 +7,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | Claim | Evidence |
 |---|---|
 | Python 19 tests pass, ruff clean | `pytest`, `ruff check .`, 30 Dec 2026 |
-| Web 6 and mobile 6 tests pass, types are correct | `npx vitest run`, `npx tsc --noEmit`, 30 Dec 2026 |
+| Web 6 and mobile 7 tests pass, types are correct | `npx vitest run`, `npx tsc --noEmit`, 30 Dec 2026 |
 | All 41 services tests and 6 assistant tests pass on real PostgreSQL, Redis and RabbitMQ, none skipped | `npx vitest run`, 30 Dec 2026 |
 | Kafka resending the end of an old run no longer repeats an alert, for the last 50 runs of a feed | `processor.db.test.ts`: fails on the code at 069a725, passes now |
 | Services and assistant types are correct | `npx tsc --noEmit`, 30 Dec 2026 |
@@ -16,7 +16,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | On a second clean copy at aab09bc with an empty database: login, roles, new alerts from both feeds, a saved acknowledgement that a repeat does not change, a PDF that names a feed, video, and logout on the server | [output](raw/end-to-end.txt), 12 of 12. After it only alert wording changed |
 | At 1366x768 and 390x768 nothing is cut off sideways, the replay label shows, and logout holds after a reload | Headless Chrome on that copy, 30 Dec 2026 |
 | Boxes sit a median of 4 pixels from the vehicles (95th percentile 8.5) in a 640-pixel picture | 64 samples of the road in `demo-gate`, same browser. A window hidden behind others is slowed by Chrome and shows larger gaps |
-| The Android app opens in Expo Go and logs in | Rohan's phone, 30 Dec 2026. Offline answers, restart and logout are not tried yet |
+| On Rohan's Android phone in Expo Go: login, live alerts, reconnecting, still logged in after a restart, four acknowledgements kept through a restart, one sent in the same second the phone reconnected and saved once, and logout on the server | [request log](raw/phone-test.txt; the 17:16:15 login was a check from the laptop) and the database, 30 Dec 2026. The first try found a bug: acknowledgements were never sent. Fixed, with a test that fails before |
 | Killing the worker twice gives the same 7 alerts as an undisturbed run | [kill-check.json](kill-check.json), synthetic clip |
 | Events service: 3,031 and 3,983 frames a second in two runs, 8 feeds with 30 objects each | [load-test.json](load-test.json), made-up tracks, one laptop, processing only |
 | mAP50 on 548 VisDrone validation images: 0.302 at size 640, 0.396 at 1280 (mAP50-95: 0.169, 0.231) | [accuracy.json](accuracy.json) |

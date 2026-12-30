@@ -2,8 +2,8 @@
 
 SentryStream plays several recorded drone feeds as if they were live, finds and follows people and vehicles in them, and
 raises an alert when one enters a restricted zone or stays in it. It misses some, mostly small ones. Operators see the feeds, a map and the alerts live in the browser,
-and acknowledge alerts from an Android app, which opens and logs in on a real phone; its offline mode
-has only been tested in code so far.
+and acknowledge alerts from an Android app, which was tried on a real phone in Expo Go, including
+acknowledging without a connection.
 
 It runs on one laptop with a 4 GB graphics card.
 
