@@ -2,7 +2,7 @@
 
 SentryStream plays several recorded drone feeds as if they were live, finds and follows people and vehicles in them, and
 raises an alert when one enters a restricted zone or stays in it. It misses some, mostly small ones. Operators see the feeds, a map and the alerts live in the browser,
-and acknowledge alerts from an Android app.
+and acknowledge alerts from an Android app, which has not been tried on a phone yet.
 
 It runs on one laptop with a 4 GB graphics card.
 
@@ -83,7 +83,8 @@ and which ones still have to be repeated.
 | What | Result |
 |---|---|
 | Finding objects in drone images (VisDrone, 548 validation images) | mAP50 0.396, up from 0.302, by raising the image size from 640 to 1280 |
-| Four live feeds at once, every second frame analysed | 95 frames a second in total, median delay 52 ms, 95th percentile 120 ms |
+| Time per frame at 1280, whole call | 16 to 19 ms with TensorRT, 31 to 34 ms with PyTorch (medians of two runs) |
+| Four recorded feeds at once, every second frame analysed | 95 frames a second in total, median delay 52 ms, 95th percentile 120 ms |
 | Events service, 8 feeds with 30 made-up objects per frame | 3,031 and 3,983 frames a second in two runs |
 | Naming vehicles (5,170 from the VisDrone test images) | YOLO 82.7%, ResNet18 81.4%, both together 84.6% |
 | Hourly chart query, 300,000 alerts | 2.5 ms, was at least 209 ms ([why](docs/DATABASE.md)) |
@@ -113,7 +114,8 @@ cd mobile && npm test
 node infra/checks/end-to-end.mjs   # the whole system with the synthetic clips, while it runs
 ```
 
-GitHub Actions runs all of them and builds the images. The load test is started by hand from the Actions tab.
+GitHub Actions is set up to run them, except the last one, and to build the images. It has not run yet. The load test is started
+by hand from the Actions tab.
 
 ## How it was built
 

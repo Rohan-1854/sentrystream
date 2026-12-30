@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-30",
+ "note": "Whole call, including picture preparation. Laptop on mains power, with a browser and Docker Desktop open, so times vary.",
+ "size": 1280,
+ "video": "town-road.mp4",
+ "frames_per_run": 450,
+ "runs": [
+  {
+   "visdrone-yolo26n-best.pt": {
+    "median": 34.0,
+    "p95": 77.6
+   },
+   "visdrone-yolo26n-best-1280.engine": {
+    "median": 15.8,
+    "p95": 50.9
+   }
+  },
+  {
+   "visdrone-yolo26n-best.pt": {
+    "median": 30.8,
+    "p95": 74.6
+   },
+   "visdrone-yolo26n-best-1280.engine": {
+    "median": 19.2,
+    "p95": 46.8
+   }
+  }
+ ]
+}

@@ -9,7 +9,7 @@ Owner is who may edit the files. Status: TODO, DOING, REVIEW (done, waiting for 
 | 3 | P0 | Install from a clean copy using only the README | Claude | DONE |
 | 4 | P0 | Services and assistant tests against real PostgreSQL, Redis and RabbitMQ | Claude | DONE: 36 and 6 pass, none skipped |
 | 5 | P0 | Repeat the crash test and load test on synthetic clips, save the results | Claude | DONE |
-| 6 | P0 | Measure TensorRT and PyTorch times again and save them | Claude | BLOCKED: laptop must be on mains power |
+| 6 | P0 | Measure TensorRT and PyTorch times again and save them | Claude | DONE: docs/speed.json |
 | 7 | P0 | Compare the finished model with the old one, choose, document | Claude | DONE: VisDrone model stays live |
 | 8 | P0 | README and CV contain only claims listed in docs/VALIDATION.md | Claude | DOING |
 | 9 | P0 | Independent review: login and sessions, event processing, SQL | Codex | DOING |
@@ -17,3 +17,5 @@ Owner is who may edit the files. Status: TODO, DOING, REVIEW (done, waiting for 
 | 10 | P1 | Run the app on an Android phone with Expo Go | Claude, Rohan | TODO, after 2 |
 | 11 | P1 | First GitHub Actions run | Claude | BLOCKED: needs Rohan's approval to publish |
 | 12 | P1 | Confirm the VisDrone and UVH-26 terms | Claude | TODO |
+| 14 | P1 | Web look, accessible feedback, and showing replay apart from the connection (`web/src`, demo labels in the API), on its own branch | Codex | DOING |
+| 15 | P0 | Run the stronger end-to-end check on a new clean copy with an empty database | Claude | TODO |
