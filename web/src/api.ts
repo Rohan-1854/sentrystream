@@ -20,6 +20,9 @@ export class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
+/** A new random key. Browsers only offer randomUUID on localhost and HTTPS. */
+export const newKey = (): string => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+
 async function failure(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => null)) as { message?: string | string[] } | null;
   const message = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
@@ -42,8 +45,11 @@ export class Client {
   refresh(): Promise<User> {
     if (this.refreshing) return this.refreshing;
     const work = async (): Promise<User> => {
+      const send = async () => this.accept(await fetch('/auth/refresh', { method: 'POST' }));
+      // Browsers only offer locks on localhost and HTTPS. Without them, two tabs refreshing at once have to log in again.
+      const locks = navigator.locks as LockManager | undefined;
       try {
-        return await navigator.locks.request('sentrystream-refresh', async () => this.accept(await fetch('/auth/refresh', { method: 'POST' })));
+        return await (locks ? locks.request('sentrystream-refresh', send) : send());
       } finally {
         this.refreshing = null;
       }
@@ -53,6 +59,7 @@ export class Client {
   }
 
   async logout(): Promise<void> {
+    await this.refreshing?.catch(() => undefined); // its late answer would log in again
     await fetch('/auth/logout', { method: 'POST' });
     this.token = null;
   }
@@ -96,7 +103,7 @@ export class Client {
 
   /** Starts a report, waits for it, and returns the PDF. */
   async report(hours: number, wait = 700): Promise<Blob> {
-    const { id } = await this.post<{ id: string }>('/reports', { hours }, { 'idempotency-key': crypto.randomUUID() });
+    const { id } = await this.post<{ id: string }>('/reports', { hours }, { 'idempotency-key': newKey() });
     for (let tries = 0; tries < 90; tries++) {
       const { state } = await this.json<{ state: 'working' | 'ready' | 'failed' }>(`/reports/${id}`);
       if (state === 'ready') return (await this.request(`/reports/${id}/file`)).blob();

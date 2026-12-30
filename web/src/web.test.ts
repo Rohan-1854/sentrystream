@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Client, type Detections } from './api';
+import { Client, newKey, type Detections } from './api';
 import { FrameBuffer } from './frames';
 import { axisTop, byHour } from './hours';
 
@@ -47,4 +47,36 @@ describe('hourly chart', () => {
     }
     expect([axisTop(0), axisTop(7), axisTop(11), axisTop(90)]).toEqual([2, 8, 20, 100]);
   });
+});
+
+it('stays logged out when a refresh finishes after logout was pressed', async () => {
+  const sent: string[] = [];
+  let answer!: () => void;
+  vi.stubGlobal('navigator', {});
+  vi.stubGlobal('fetch', async (path: string) => {
+    sent.push(path);
+    if (path === '/auth/refresh') { await new Promise<void>((done) => { answer = done; }); return Response.json({ accessToken: 'late', user: {} }); }
+    return new Response(null, { status: path === '/auth/logout' ? 204 : 401 });
+  });
+  const client = new Client();
+  const refreshing = client.refresh();
+  await vi.waitFor(() => expect(sent).toEqual(['/auth/refresh']));
+  const leaving = client.logout();
+  answer();
+  await Promise.all([refreshing, leaving]);
+  // The server must hear about the logout last, or the new login would stay open there.
+  expect(sent).toEqual(['/auth/refresh', '/auth/logout']);
+  expect((client as unknown as { token: string | null }).token).toBeNull();
+});
+
+it('works without browser features that need HTTPS, and tries again after a failed refresh', async () => {
+  let up = false;
+  vi.stubGlobal('navigator', {});
+  vi.stubGlobal('crypto', { getRandomValues: (bytes: Uint8Array) => bytes.map((_, i) => i) });
+  vi.stubGlobal('fetch', async () => { if (!up) throw new TypeError('Failed to fetch'); return Response.json({ accessToken: 'a', user: {} }); });
+  const client = new Client();
+  await expect(client.refresh()).rejects.toThrow('Failed to fetch');
+  up = true;
+  expect(await client.liveToken()).toBe('a');
+  expect(newKey()).toMatch(/^[0-9a-f]{32}$/);
 });

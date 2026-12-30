@@ -51,8 +51,14 @@ export class Session {
   }
 
   async logout(): Promise<void> {
-    const refreshToken = this.refreshToken;
+    let refreshToken = this.refreshToken;
+    const pending = this.refreshing;
     await this.forget();
+    if (pending) { // its late answer would log in again
+      await pending.catch(() => undefined);
+      refreshToken = this.refreshToken ?? refreshToken;
+      await this.forget();
+    }
     if (refreshToken) await this.send('/auth/logout', { refreshToken }).catch(() => undefined);
   }
 

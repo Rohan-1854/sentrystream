@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { client, type Incident, type Level, type Search } from './api';
+import { client, newKey, type Incident, type Level, type Search } from './api';
 
 const SIGNALS: Record<string, string> = {
   entered: 'Entered the zone', loitering: 'Stayed over 10 seconds', group: 'Three or more nearby', approaching: 'Moving toward the zone',
@@ -67,7 +67,7 @@ export function Alerts({ version }: { version: number }) {
 
   const acknowledge = useCallback(async (id: number) => {
     try {
-      const done = await client.post<Incident>(`/incidents/${id}/acknowledge`, {}, { 'idempotency-key': crypto.randomUUID() });
+      const done = await client.post<Incident>(`/incidents/${id}/acknowledge`, {}, { 'idempotency-key': newKey() });
       setItems((old) => old.map((i) => (i.id === id ? done : i))); setError('');
     } catch (e) { setError((e as Error).message); }
   }, []);

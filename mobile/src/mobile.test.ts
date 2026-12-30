@@ -54,6 +54,27 @@ describe('session', () => {
     expect(JSON.parse(vault.value!)).toMatchObject({ server: 'http://192.168.1.5:8080', refreshToken: 'r2' });
   });
 
+  it('stays logged out when a refresh finishes after logout was pressed', async () => {
+    const ended: string[] = [];
+    let answer!: () => void;
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      if (url.endsWith('/auth/login')) return reply(200, tokens(1));
+      if (url.endsWith('/auth/refresh')) { await new Promise<void>((done) => { answer = done; }); return reply(200, tokens(2)); }
+      ended.push(JSON.parse(String(init.body)).refreshToken);
+      return new Response(null, { status: 204 });
+    });
+    const vault = memory();
+    const session = new Session(vault);
+    await session.login('192.168.1.5', 'op', 'pw');
+    const refreshing = session.refresh();
+    await vi.waitFor(() => expect(answer).toBeDefined());
+    const leaving = session.logout();
+    answer();
+    await Promise.all([refreshing, leaving]);
+    expect([vault.value, session.user]).toEqual([null, null]);
+    expect(ended).toEqual(['r2']);
+  });
+
   it('stays logged in without a connection, but not after the session has ended', async () => {
     const saved = JSON.stringify({ server: 'http://x:3000', refreshToken: 'r', user: { id: 1, username: 'op', role: 'operator' } });
     vi.stubGlobal('fetch', async () => { throw new TypeError('Network request failed'); });
