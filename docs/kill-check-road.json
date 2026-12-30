@@ -1,0 +1,11 @@
+{
+ "clip": "town-road",
+ "frames": 751,
+ "killed_after_frames": [
+  250,
+  500
+ ],
+ "alerts_uninterrupted": 30,
+ "alerts_with_kills": 30,
+ "identical": true
+}

@@ -20,7 +20,7 @@
 - Short clips repeat, so busy ones raise many alerts: about one a second with our real road clips.
 - The assistant also answers questions that have nothing to do with alerts, and still lists alerts as sources.
 - One machine, one Kafka broker, one PostgreSQL. No failover, and it has never been deployed.
-- Zones are drawn on the picture, so they only fit while the camera holds still.
+- Zones are drawn on the picture, so they only fit while the camera holds still. Of our five road clips, two are still enough.
 - Traffic is plain HTTP. Do not open it to a network you do not trust.
 - There are logs and health checks, but no metrics or tracing.
 - The assistant sometimes gets details wrong. The dashboard shows the exact counts from the database.
@@ -31,4 +31,5 @@
   alerts can appear twice.
 
 **Not done yet**
-- The terms for the VisDrone images are not confirmed.
+- The VisDrone page and repository name no licence (checked 30 Dec 2026), so permission for commercial use is unknown. No VisDrone
+  image, label or trained model is in this repository.

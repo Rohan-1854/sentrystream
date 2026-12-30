@@ -19,6 +19,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | On Rohan's Android phone in Expo Go: login, live alerts, reconnecting, still logged in after a restart, four acknowledgements kept through a restart, one sent in the same second the phone reconnected and saved once, and logout on the server | [request log](raw/phone-test.txt) (the 17:16:15 login was a check from the laptop) and the database, 30 Dec 2026. The first try found a bug: acknowledgements were never sent. Fixed, with a test that fails before |
 | First run on GitHub Actions, revision cd85ee6: all 6 jobs pass (Python, services, assistant, web, mobile, images) | [run](https://github.com/Rohan-1854/sentrystream/actions/runs/52747639655), 30 Dec 2026 |
 | Killing the worker twice gives the same 7 alerts as an undisturbed run | [kill-check.json](kill-check.json), synthetic clip |
+| The same crash test on the recorded road clip `town-road` gives 30 alerts both ways | [kill-check-road.json](kill-check-road.json), 30 Dec 2026. The clip is not in the repository |
 | Events service: 3,031 and 3,983 frames a second in two runs on the laptop, 3,212 on a GitHub machine, 8 feeds with 30 objects each | [load-test.json](load-test.json), made-up tracks, one laptop, processing only |
 | mAP50 on 548 VisDrone validation images: 0.302 at size 640, 0.396 at 1280 (mAP50-95: 0.169, 0.231) | [accuracy.json](accuracy.json) |
 | Continued training on VisDrone and UVH-26, 15 epochs: mAP50 on 330 UVH-26 road-camera images 0.145 to 0.650, on VisDrone 0.393 to 0.424 (merged classes, size 960) | [model-comparison.json](model-comparison.json). These images also helped choose the checkpoint, so the scores are slightly optimistic |
@@ -31,14 +32,6 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | Assistant in Docker through the API: named the right zone and gave 3,656 serious alerts, the same as the database | Two questions by hand, 30 Dec 2026. Answers took 7 to 17 seconds, with the memory nearly full |
 | Assistant: 15 of 17 known questions | [assistant.json](assistant.json); the prompt was tuned on these questions |
 | The drawn clips decode without errors and every saved box is valid (864 frames each) | Checked by Codex with ffprobe and ffmpeg, 30 Dec 2026. File structure only |
-
-## Reported earlier, no saved result yet
-
-These came from runs in earlier sessions. Do not quote them until they are repeated.
-
-| Claim | How to repeat |
-|---|---|
-| The same crash test on a real clip gives 30 alerts both ways | `python inference/kill_check.py --clips data --name town-road --zone ...` |
 
 ## Checkpoints compared
 
