@@ -31,5 +31,4 @@
   alerts can appear twice.
 
 **Not done yet**
-- GitHub Actions has never run.
 - The terms for the VisDrone images are not confirmed.

@@ -1,4 +1,5 @@
 [
  {"date": "2026-12-30", "where": "clean copy in Docker, nothing else running", "streams": 8, "framesPerStream": 2000, "tracksPerFrame": 30, "framesPerSecond": [3031, 3983]},
+ {"date": "2026-12-30", "where": "GitHub Actions, revision cd85ee6", "streams": 8, "framesPerStream": 2000, "tracksPerFrame": 30, "framesPerSecond": [3212], "run": "https://github.com/Rohan-1854/sentrystream/actions/runs/52748054395"},
  {"date": "2026-12-30", "where": "outside Docker, while a model was training", "streams": 8, "framesPerStream": 1000, "tracksPerFrame": 30, "framesPerSecond": [664], "note": "no saved output"}
 ]
