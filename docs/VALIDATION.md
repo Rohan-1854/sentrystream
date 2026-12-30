@@ -6,7 +6,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 
 | Claim | Evidence |
 |---|---|
-| Python 31 tests pass, ruff clean | `pytest`, `ruff check .`, 30 Dec 2026 |
+| Python 33 tests pass, ruff clean | `pytest`, `ruff check .`, 30 Dec 2026 |
 | Web 6 and mobile 13 tests pass, types are correct | `npx vitest run`, `npx tsc --noEmit`, 30 Dec 2026 |
 | All 45 services tests and 6 assistant tests pass on real PostgreSQL, Redis and RabbitMQ, none skipped | `npx vitest run`, 30 Dec 2026 |
 | Kafka resending the end of an old run no longer repeats an alert, for the last 50 runs of a feed | `processor.db.test.ts`: fails on the code at 069a725, passes now |
