@@ -48,14 +48,14 @@ sh assistant/get-models.sh
 docker compose --profile assistant up --build
 ```
 
-For the phone app, set `WEB_BIND=0.0.0.0` in `.env`, run `npx expo start` in `mobile/`, and log in with the address
+For the phone app, set `WEB_BIND=0.0.0.0` in `.env` and run `docker compose up -d web` again. Then run `npm ci` and `npx expo start` in `mobile/`, and log in with the address
 `YOUR-PC-IP:8080`. This opens the dashboard to everyone on that Wi-Fi, without encryption.
 
 To run the real model on an NVIDIA card, stop `replay` and use `inference/streams.py` or `inference/worker.py`.
 
 ## How it works
 
-**No alert is lost or doubled when a service crashes.** The worker sends its detections, waits for Kafka to confirm, and
+**Built so that a worker crash does not lose or double an alert.** The worker sends its detections, waits for Kafka to confirm, and
 only then saves its position. The events service stores its position, the alerts and the outgoing messages in one database
 transaction, and skips frames it has already handled. In a test, killing the Python worker twice during a run gave the
 same alerts as an undisturbed run
@@ -110,6 +110,7 @@ The full list is in [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 ## Tests
 
 ```sh
+pip install pytest numpy opencv-python-headless confluent-kafka
 pytest                              # vision worker and tracker
 npm --prefix services ci            # once for each folder: services, assistant, web, mobile
 npm --prefix services test          # needs DATABASE_URL, REDIS_URL and RABBITMQ_URL, otherwise those tests are skipped
