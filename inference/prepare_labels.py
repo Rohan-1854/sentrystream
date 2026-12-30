@@ -5,6 +5,9 @@
 Writes data/labelling-india/images and data/labelling-india/labels (YOLO format, with labels.txt).
 Frames are spread evenly, because neighbouring frames are almost identical. Existing
 labels are never overwritten, so hand corrections are safe.
+
+With several --detections folders the boxes of all models are merged, so the starting
+labels do not favour one of the models being compared. The last folder names the class.
 """
 
 import argparse
@@ -14,17 +17,26 @@ from pathlib import Path
 import cv2
 
 from sentry.classes import NAMES, join_riders
-from sentry.tracker import VISDRONE_GROUPS, Detection, IouTracker
+from sentry.tracker import VISDRONE_GROUPS, Detection, IouTracker, overlaps
 
 # Crowded clips get fewer frames: one town-road frame holds about 150 objects.
-FRAMES = {"kerala-road": 40, "lake-highway": 15, "punjab-road": 5, "bengaluru-jam": 3, "town-road": 1}
+FRAMES = {"kerala-road": 8, "lake-highway": 6, "punjab-road": 3, "bengaluru-jam": 3, "town-road": 1}
 SURE = 0.3
+
+
+def merge(first: list[Detection], second: list[Detection]) -> list[Detection]:
+    """Every object either list found, once. Where both found it, the second list wins."""
+    if not first or not second:
+        return first + second
+    shared = overlaps([d.box for d in first], [d.box for d in second])
+    return second + [d for d, row in zip(first, shared, strict=True) if row.max() < 0.45]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=Path("data/labelling-india"))
     parser.add_argument("--clips", nargs="+", choices=FRAMES, default=list(FRAMES))
+    parser.add_argument("--detections", nargs="+", type=Path, default=[Path("data/detections")])
     args = parser.parse_args()
     out = args.out
     if any((out / "labels").glob("*.txt")):
@@ -34,19 +46,22 @@ def main() -> None:
     clean = IouTracker(groups=VISDRONE_GROUPS)
     for clip in args.clips:
         count = FRAMES[clip]
-        data = json.loads(Path(f"data/detections/{clip}.json").read_text(encoding="utf-8"))
-        total = len(data["frames"])
+        models = [json.loads((folder / f"{clip}.json").read_text(encoding="utf-8"))["frames"] for folder in args.detections]
+        total = len(models[0])
         wanted = {round((i + 0.5) * total / count) for i in range(count)}
         capture = cv2.VideoCapture(f"data/videos/{clip}.mp4")
         boxes = 0
-        for index, rows in enumerate(data["frames"]):
+        for index in range(total):
             ok, image = capture.read()
             if not ok:
                 break
             if index not in wanted:
                 continue
             height, width = image.shape[:2]
-            found = join_riders(clean._without_doubles([Detection(tuple(r[:4]), r[4], r[5]) for r in rows if r[5] >= SURE]))
+            found: list[Detection] = []
+            for frames in models:
+                rows = [Detection(tuple(r[:4]), r[4], r[5]) for r in frames[index] if r[5] >= SURE]
+                found = merge(found, join_riders(clean._without_doubles(rows)))
             lines = []
             for d in found:
                 x1, y1, x2, y2 = d.box
