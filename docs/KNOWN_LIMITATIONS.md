@@ -20,6 +20,11 @@
 - There are logs and health checks, but no metrics or tracing.
 - The assistant sometimes gets details wrong. The dashboard shows the exact counts from the database.
 
+- Alerts are not repeated after a crash as long as each feed has one worker at a time, which finishes one run before the next.
+  Two workers sending different runs of one feed would lose frames.
+- The events service remembers the last 50 runs of a feed. If Kafka's position is reset and older runs are read again, their
+  alerts can appear twice.
+
 **Not done yet**
 - This version still needs a full check of REST, GraphQL, roles, sessions, migrations, Kafka delivery and PDF reports together.
 - It has not been installed from a clean copy.

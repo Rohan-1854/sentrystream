@@ -3,7 +3,8 @@ import { transaction } from '../common/db.js';
 import type { DetectionMessage, Zone } from '../common/messages.js';
 import { type EngineState, type IncidentUpdate, step } from './engine.js';
 
-const REMEMBERED_RUNS = 50;
+/** One worker per stream, one run after another. A run older than these would be treated as new. */
+export const REMEMBERED_RUNS = 50;
 
 /**
  * Applies messages for one stream. Progress, incidents and outgoing alerts are saved

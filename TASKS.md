@@ -12,7 +12,7 @@ Owner is who may edit the files. Status: TODO, DOING, REVIEW (done, waiting for 
 | 6 | P0 | Measure TensorRT and PyTorch times again and save them | Claude | TODO, after training |
 | 7 | P0 | Compare the finished model with the old one, choose, document | Claude | DOING: training |
 | 8 | P0 | README and CV contain only claims listed in docs/VALIDATION.md | Claude | DOING |
-| 9 | P0 | Independent review: login and sessions, event processing, SQL | Codex | TODO |
+| 9 | P0 | Independent review: login and sessions, event processing, SQL | Codex | DOING |
 | 13 | P0 | Alerts repeated when Kafka resends the end of an old run | Claude | DOING: fix and test written, not yet run on a database |
 | 10 | P1 | Run the app on an Android phone with Expo Go | Claude, Rohan | TODO, after 2 |
 | 11 | P1 | First GitHub Actions run | Claude | BLOCKED: needs Rohan's approval to publish |

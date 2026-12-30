@@ -1,7 +1,7 @@
 # SentryStream
 
-SentryStream watches several drone or camera feeds at once, follows every person and vehicle, and raises an alert when
-someone enters a restricted zone or stays near it. Operators see the feeds, a map and the alerts live in the browser,
+SentryStream plays several recorded drone feeds as if they were live, finds and follows people and vehicles in them, and
+raises an alert when one enters a restricted zone or stays in it. It misses some, mostly small ones. Operators see the feeds, a map and the alerts live in the browser,
 and acknowledge alerts from an Android app.
 
 It runs on one laptop with a 4 GB graphics card.
@@ -24,16 +24,16 @@ flowchart LR
 
 ## Run it
 
-You need Docker. No downloads, real footage or graphics card: the project plays two **synthetic** clips from `demo/`,
-drawn by `inference/make_demo.py`, with their exact boxes saved next to them.
+You need Docker, and internet for the first build. No footage or graphics card: by default no model runs. The project plays
+two **synthetic** clips from `demo/`, drawn by `inference/make_demo.py`, with their exact boxes saved next to them.
 
 ```sh
 cp .env.example .env          # then change the passwords
 docker compose up --build     # dashboard on http://localhost:8080
 ```
 
-Log in as `admin` or `operator` with the passwords from `.env`. Both clips start with a zone, so alerts appear within about
-half a minute.
+Log in as `admin` or `operator` with the passwords from `.env`. Both clips start with a zone, so alerts appear
+while they play.
 
 To play your own clips, put them in `data/videos/NAME.mp4` with saved detections in `data/detections/NAME.json`
 (`inference/cache_detections.py` makes them), and set `CLIPS_DIR=./data` in `.env`.
@@ -83,7 +83,7 @@ and which ones still have to be repeated.
 | What | Result |
 |---|---|
 | Finding objects in drone images (VisDrone, 548 validation images) | mAP50 0.396, up from 0.302, by raising the image size from 640 to 1280 |
-| Four live feeds at once, every second frame analysed | 95 frames a second in total, median delay 52 ms, 95% under 120 ms |
+| Four live feeds at once, every second frame analysed | 95 frames a second in total, median delay 52 ms, 95th percentile 120 ms |
 | Events service, 30 objects per frame | 664 frames a second (one short run) |
 | Naming vehicles (5,170 from the VisDrone test images) | YOLO 82.7%, ResNet18 81.4%, both together 84.6% |
 | Hourly chart query, 300,000 alerts | 2.5 ms, was at least 209 ms ([why](docs/DATABASE.md)) |

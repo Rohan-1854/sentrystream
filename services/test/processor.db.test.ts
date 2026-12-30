@@ -3,7 +3,7 @@ import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { DetectionMessage } from '../src/common/messages.js';
 import { relayOutbox } from '../src/events/outbox.js';
-import { processBatch } from '../src/events/processor.js';
+import { processBatch, REMEMBERED_RUNS } from '../src/events/processor.js';
 import { testDatabase } from './db.js';
 
 const url = process.env.DATABASE_URL;
@@ -50,6 +50,16 @@ describe.skipIf(!url)('processor', () => {
     await processBatch(pool, 's', [...messages.slice(10), ...second]);
     expect([await incidents(), await waiting()]).toEqual(before);
     expect(await processBatch(pool, 's', [message(2, 'r2')])).toBe(1);
+  });
+
+  it('remembers a limited number of finished runs', async () => {
+    const after = async (runs: number) => {
+      await pool.query('TRUNCATE stream_progress');
+      await processBatch(pool, 's', [message(0, 'old'), ...Array.from({ length: runs }, (_, i) => message(0, `new${i}`))]);
+      return processBatch(pool, 's', [message(1, 'old')]);
+    };
+    expect(await after(REMEMBERED_RUNS)).toBe(0);
+    expect(await after(REMEMBERED_RUNS + 1)).toBe(1);
   });
 
   it('saves nothing when a batch fails half way', async () => {
