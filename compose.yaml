@@ -32,6 +32,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?copy .env.example to .env first}
       OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?copy .env.example to .env first}
       ASSISTANT_URL: http://assistant:3100
+      BUNDLED_REPLAY: "${CLIPS_DIR:-./demo}"
       MEDIA_DIR: /data/videos
       REPORTS_DIR: /data/reports
     volumes: ["${CLIPS_DIR:-./demo}/videos:/data/videos:ro", "reports:/data/reports"]

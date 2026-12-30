@@ -73,8 +73,8 @@ export function Alerts({ version }: { version: number }) {
   }, []);
 
   return (
-    <section className="alerts">
-      <h2>Alerts</h2>
+    <section id="alerts" className="alerts" tabIndex={-1} aria-labelledby="alerts-heading">
+      <h2 id="alerts-heading">Alerts</h2>
       <div className="filters">
         <input type="search" aria-label="Search by zone or type" placeholder="Zone or type" value={text} onChange={(e) => setText(e.target.value)} maxLength={100} />
         <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as Level | '')}>

@@ -127,8 +127,8 @@ export const LiveView = memo(function LiveView({ stream, buffer, flagged, zones,
       <div className="screen">
         <video ref={video} src={source} muted playsInline preload="auto" />
         <canvas ref={canvas} onClick={draft ? addCorner : undefined} className={draft ? 'drawing' : ''}
-          aria-label={`Live view of ${stream}`} />
-        <span className={live ? 'status on' : 'status'}>{live ? 'Live' : 'No signal'}</span>
+          aria-label={`Replay of ${stream}`} />
+        <span className={live ? 'status on' : 'status'}>{live ? 'Playing' : 'Waiting for frames'}</span>
       </div>
       <div className="toolbar">
         {error && <p role="alert" className="error">{error}</p>}
