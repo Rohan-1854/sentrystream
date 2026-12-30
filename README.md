@@ -60,8 +60,8 @@ same alerts as an undisturbed run
 
 **All feeds share one model.** Frames that arrive within 4 ms of each other go through the graphics card together.
 
-**Alerts have a score.** Moving toward a zone gives 10 points, three or more people together 30, staying over 10 seconds
-30, and entering 60. From 30 points an operator should check, and from 60 it is serious.
+**Alerts have a score.** Moving toward a zone gives 10 points, three or more people together 30, being first seen
+inside it 30, staying over 10 seconds 30, and entering 60. From 30 points an operator should check, and from 60 it is serious.
 
 **Kafka, BullMQ and RabbitMQ each have a job.** Kafka carries the ordered stream of detections and can replay it. BullMQ
 runs report jobs, and the PDF is drawn in a worker thread so the event loop stays free. RabbitMQ delivers

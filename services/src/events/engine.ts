@@ -11,7 +11,7 @@
 import type { DetectionMessage, Point, Zone } from '../common/messages.js';
 import { distance, inside } from './geometry.js';
 
-export const POINTS = { approaching: 10, group: 30, loitering: 30, entered: 60 } as const;
+export const POINTS = { approaching: 10, group: 30, inside: 30, loitering: 30, entered: 60 } as const;
 export type Signal = keyof typeof POINTS;
 export type Level = 'minor' | 'check' | 'serious';
 
@@ -20,6 +20,7 @@ const SERIOUS = 60;
 const GAP_SECONDS = 120;
 const LOITER_SECONDS = 10;
 const NEAR = 0.08; // of the image
+const CLEARLY_OUTSIDE = 0.02; // a box shaking on the edge is not an entry
 const APPROACH_SECONDS = 1;
 const GROUP_SIZE = 3;
 // Only people form a group. Three cars near a road is just traffic.
@@ -30,6 +31,7 @@ interface Watch {
   first: number;
   last: number;
   signals: Signal[];
+  outside: boolean; // seen clearly outside, so being inside later means it entered
   insideSince: number | null;
   nearSince: number | null;
   nearDistance: number;
@@ -75,7 +77,7 @@ export function step(state: EngineState, message: DetectionMessage, zones: Zone[
       let watch = state[id];
       if (!watch || now - watch.last > GAP_SECONDS) {
         watch = {
-          startFrame: message.frame, first: now, last: now, signals: [],
+          startFrame: message.frame, first: now, last: now, signals: [], outside: false,
           insideSince: null, nearSince: null, nearDistance: 0,
         };
         state[id] = watch;
@@ -88,10 +90,12 @@ export function step(state: EngineState, message: DetectionMessage, zones: Zone[
       if (isInside) {
         watch.insideSince ??= now;
         watch.nearSince = null;
-        add('entered');
+        if (watch.outside) add('entered');
+        else if (!watch.signals.includes('entered')) add('inside');
         if (now - watch.insideSince >= LOITER_SECONDS) add('loitering');
       } else {
         watch.insideSince = null;
+        if (away >= CLEARLY_OUTSIDE) watch.outside = true;
         if (watch.nearSince === null) {
           watch.nearSince = now;
           watch.nearDistance = away;

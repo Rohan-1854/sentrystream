@@ -31,7 +31,7 @@ describe.skipIf(!url)('processor', () => {
   it('ignores repeated frames', async () => {
     expect(await processBatch(pool, 's', messages.slice(0, 20))).toBe(20);
     expect(await processBatch(pool, 's', messages.slice(10))).toBe(10);
-    expect(await incidents()).toMatchObject([{ score: 90, level: 'serious', signals: ['entered', 'loitering'] }]);
+    expect(await incidents()).toMatchObject([{ score: 60, level: 'serious', signals: ['inside', 'loitering'] }]);
     expect(await waiting()).toBe(2);
   });
 

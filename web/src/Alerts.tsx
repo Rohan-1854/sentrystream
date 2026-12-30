@@ -2,7 +2,7 @@ import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useSta
 import { client, newKey, type Incident, type Level, type Search } from './api';
 
 const SIGNALS: Record<string, string> = {
-  entered: 'Entered the zone', loitering: 'Stayed over 10 seconds', group: 'Three or more nearby', approaching: 'Moving toward the zone',
+  entered: 'Entered the zone', inside: 'Found inside the zone', loitering: 'Stayed over 10 seconds', group: 'Three or more nearby', approaching: 'Moving toward the zone',
 };
 const LEVELS: Record<Level, string> = { serious: 'Serious', check: 'Check', minor: 'Minor' };
 const PAGE = 30;

@@ -9,7 +9,7 @@ export interface Facts { total: number; open: number; byLevel: Record<string, nu
 
 const ZONE_TIME = process.env.TIME_ZONE ?? 'Asia/Kolkata';
 const SIGNALS: Record<string, string> = {
-  entered: 'entered the zone', loitering: 'stayed over 10 seconds', group: 'three or more people together', approaching: 'moved toward the zone',
+  entered: 'entered the zone', inside: 'was found inside the zone', loitering: 'stayed over 10 seconds', group: 'three or more people together', approaching: 'moved toward the zone',
 };
 interface Row { id: number; stream: string; zone: string; class: string; level: string; score: number; signals: string[]; createdAt: Date }
 

@@ -10,3 +10,4 @@
 | 6 | Keep the VisDrone model live (30 Dec) | The continued model is better on road-camera images (0.650 against 0.145), but scored lower on 21 frames of our drone clips (0.590 against 0.687). The clip test is biased, so this is the cautious choice, not proof |
 | 7 | Unmeasured or unlogged numbers leave the README until measured again (30 Dec) | The TensorRT and PyTorch time comparison had no saved result |
 | 8 | Codex works in its own folder, `E:\sentrystream-review`, on branch `review/release-evidence` | Two tools switching branches in one folder would overwrite each other |
+| 9 | Something first seen inside a zone counts as "inside" (30 points), not "entered" (60) (30 Dec) | In one round of `town-road`, 13 of 26 alerts said "entered" for vehicles the system never saw enter. They still raise an alert, and become serious after 10 seconds |
