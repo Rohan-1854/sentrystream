@@ -1,4 +1,4 @@
-﻿# SentryStream research model card
+# SentryStream research model card
 
 ## Scope and decision
 
@@ -15,7 +15,7 @@ Keep the current selection unchanged. The evidence does not establish a generali
 
 The expected digests are in [VALIDATION.md](VALIDATION.md#checkpoints-compared). The local VisDrone training directory also contains a best.pt with a different digest. It is not interchangeable with the referenced file without further evidence. A hash verifies byte identity against the recorded reference. It does not prove the historical evaluation used those bytes. No weights are included in Git.
 
-[Credits](CREDITS.md) records UVH-26 as CC BY 4.0 and links to VisDrone terms. Confirm dataset, checkpoint and derived artifact permissions separately before redistribution. Keep restricted data and identifying footage outside this repository.
+[Credits](CREDITS.md) records UVH-26 as CC BY 4.0 and references VisDrone, whose dataset page names no license. Confirm dataset, checkpoint and derived artifact permissions separately before redistribution. Keep restricted data and identifying footage outside this repository.
 
 ## Read the metrics by experiment
 
@@ -37,7 +37,7 @@ python inference/audit_evidence.py --weights data/weights
 python -m pytest -q inference/tests/test_audit_evidence.py
 ~~~
 
-The command checks metric ranges, metric ordering, reference counts by class and clip, and the common-class mean to the recorded rounding precision. It emits JSON on success and exits nonzero on failure. It never deserializes a checkpoint. The existing Python CI suite discovers the evidence tests without private data. The local hash check is separate.
+The command checks metric ranges, metric ordering, reference counts by class and clip, validation mAP50 against the per-class mean, and the common-class mean to the recorded rounding precision. It emits JSON on success and exits nonzero on failure. It never deserializes a checkpoint. The existing Python CI suite discovers the evidence tests without private data. The local hash check is separate.
 
 ## Evidence still missing
 

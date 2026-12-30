@@ -41,6 +41,12 @@ def audit(report):
             for name, value in row["map50_by_class"].items():
                 score(value, f"{label}/{name}")
 
+            # Class APs have three decimal places and the aggregate has four.
+            require(
+                math.isclose(mean(row["map50_by_class"].values()), row["map50"], abs_tol=0.000550001),
+                f"{label}: validation mAP50 disagrees with class AP50",
+            )
+
     baseline = None
     summary = {}
     for model in WEIGHTS:

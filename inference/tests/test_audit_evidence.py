@@ -64,3 +64,9 @@ def test_checkpoint_identity(tmp_path):
     (tmp_path / WEIGHTS["new"]).write_bytes(b"different")
     with pytest.raises(ValueError, match="mismatch"):
         verify_weights(tmp_path, table)
+
+
+def test_altered_validation_mean(report):
+    report["validation"][SPLITS[0]]["new"]["map50"] = 0.95
+    with pytest.raises(ValueError, match="validation mAP50"):
+        audit(report)
