@@ -1,3 +1,5 @@
+import { link } from './link';
+
 export interface User { id: number; username: string; role: 'admin' | 'operator' }
 export type Level = 'minor' | 'check' | 'serious';
 export interface Incident {
@@ -36,7 +38,7 @@ export class Client {
   onSignedOut: () => void = () => {};
 
   async login(username: string, password: string): Promise<User> {
-    return this.accept(await fetch('/auth/login', {
+    return this.accept(await link.fetch('/auth/login', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }),
     }));
   }
@@ -45,7 +47,7 @@ export class Client {
   refresh(): Promise<User> {
     if (this.refreshing) return this.refreshing;
     const work = async (): Promise<User> => {
-      const send = async () => this.accept(await fetch('/auth/refresh', { method: 'POST' }));
+      const send = async () => this.accept(await link.fetch('/auth/refresh', { method: 'POST' }));
       // Browsers only offer locks on localhost and HTTPS. Without them, two tabs refreshing at once have to log in again.
       const locks = navigator.locks as LockManager | undefined;
       try {
@@ -60,7 +62,7 @@ export class Client {
 
   async logout(): Promise<void> {
     await this.refreshing?.catch(() => undefined); // its late answer would log in again
-    await fetch('/auth/logout', { method: 'POST' });
+    await link.fetch('/auth/logout', { method: 'POST' });
     this.token = null;
   }
 
@@ -70,7 +72,7 @@ export class Client {
   }
 
   async request(path: string, init: RequestInit = {}): Promise<Response> {
-    const send = () => fetch(path, { ...init, headers: { ...init.headers, authorization: `Bearer ${this.token}` } });
+    const send = () => link.fetch(path, { ...init, headers: { ...init.headers, authorization: `Bearer ${this.token}` } });
     let response = await send();
     if (response.status === 401) {
       try {

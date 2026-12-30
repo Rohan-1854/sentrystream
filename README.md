@@ -53,6 +53,18 @@ For the phone app, set `WEB_BIND=0.0.0.0` in `.env` and run `docker compose up -
 
 To run the real model on an NVIDIA card, stop `replay` and use `inference/streams.py` or `inference/worker.py`.
 
+### Without a server
+
+The same dashboard can run entirely in one browser tab, on the two drawn clips:
+
+```sh
+cd web && npm ci && npm run build:browser && npm run preview:browser   # http://127.0.0.1:5175
+```
+
+`web/dist-browser` is under 1 MB of plain files, so any web host can serve it. It uses the same alert engine file as the events
+service and a TypeScript port of the Python tracker. A button stops its workers, to show that they continue from a saved point
+without losing or repeating an alert. It has no Kafka, database, login or language model, and alerts stay in the visitor's browser.
+
 ## How it works
 
 **Built so that a worker crash does not lose or double an alert.** The worker sends its detections, waits for Kafka to confirm, and

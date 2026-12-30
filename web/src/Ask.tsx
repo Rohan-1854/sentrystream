@@ -4,7 +4,7 @@ import { type Answer, client } from './api';
 const PERIODS = [[24, 'Last 24 hours'], [168, 'Last 7 days'], [720, 'Last 30 days']] as const;
 
 /** Questions about past alerts, answered by a language model on our own server. */
-export function Ask({ stream }: { stream: string }) {
+export function Ask({ stream, note = 'The sentence above is written by a small AI model and can be wrong.' }: { stream: string; note?: string }) {
   const [answer, setAnswer] = useState<Answer>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,7 @@ export function Ask({ stream }: { stream: string }) {
         {answer && (
           <>
             <p>{answer.answer}</p>
-            <p className="hint">Exact count for this period: {answer.facts.total} alerts, {answer.facts.open} not acknowledged{answer.facts.byZone.length > 0 && `; ${answer.facts.byZone.map((z) => `${z.zone} ${z.count} (${z.serious} serious)`).join(', ')}`}. The sentence above is written by a small AI model and can be wrong.</p>
+            <p className="hint">Exact count for this period: {answer.facts.total} alerts, {answer.facts.open} not acknowledged{answer.facts.byZone.length > 0 && `; ${answer.facts.byZone.map((z) => `${z.zone} ${z.count} (${z.serious} serious)`).join(', ')}`}. {note}</p>
             {answer.sources.length > 0 && <ul className="sources" aria-label="Related alerts">{answer.sources.map((s) => <li key={s.id}>[{s.id}] {s.text}</li>)}</ul>}
           </>
         )}

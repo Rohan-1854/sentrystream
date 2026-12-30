@@ -16,3 +16,4 @@ runs/
 *.engine
 *.log
 docs/private/
+dist-browser/

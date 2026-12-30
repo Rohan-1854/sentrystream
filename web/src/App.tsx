@@ -1,12 +1,15 @@
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { io } from 'socket.io-client';
+import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { Alerts } from './Alerts';
 import { type AlertEvent, client, type Detections, type User, type Zone } from './api';
 import { Ask } from './Ask';
 import { FrameBuffer } from './frames';
 import { Hourly } from './Hourly';
+import { link } from './link';
 import { LiveView } from './LiveView';
 import { MapView } from './MapView';
+
+/** Extra parts for the version that runs without a server. */
+export interface Standalone { banner: ReactNode; panel: ReactNode; askNote: string }
 
 function Brand() {
   return <h1><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
@@ -45,7 +48,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   );
 }
 
-function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
+function Dashboard({ user, onLogout, standalone }: { user: User; onLogout: () => void; standalone?: Standalone }) {
   const [source, setSource] = useState('');
   const [pending, setPending] = useState(true);
   const [attempt, retry] = useState(0);
@@ -85,7 +88,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
     setConnected(false);
     let run = '';
     setFlagged(new Set());
-    const socket = io({ path: '/live', auth: (send) => { client.liveToken().then((token) => send({ token }), () => send({})); } });
+    const socket = link.live(() => client.liveToken());
     socket.on('ready', () => { setConnected(true); setVersion((v) => v + 1); }); // catches up on anything missed
     socket.on('disconnect', (reason) => {
       setConnected(false);
@@ -117,9 +120,9 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
         </nav>
         {stream && <span role="status" className={connected ? 'link on' : 'link'}>{connected ? 'Connected' : 'Connecting...'}</span>}
         <a className="jump" href="#alerts">Alerts</a>
-        <span>{user.username}</span>
-        <button className="quiet" onClick={onLogout}>Log out</button>
+        {!standalone && <><span>{user.username}</span><button className="quiet" onClick={onLogout}>Log out</button></>}
       </header>
+      {standalone?.banner}
       {error && <p role="alert" className="error banner">{error}</p>}
       <main className="dashboard">
         <div className="left">
@@ -140,7 +143,8 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           </div>
           <MapView buffer={buffer} flagged={flagged} />
           <Hourly version={version} />
-          <Ask stream={stream} />
+          {standalone?.panel}
+          <Ask stream={stream} note={standalone?.askNote} />
         </div>
         <Alerts version={version} />
       </main>
@@ -148,7 +152,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   );
 }
 
-export function App() {
+export function App({ standalone }: { standalone?: Standalone }) {
   const [user, setUser] = useState<User | null>();
   useEffect(() => {
     client.onSignedOut = () => setUser(null);
@@ -156,5 +160,5 @@ export function App() {
   }, []);
   if (user === undefined) return <main className="login" role="status">Opening SentryStream...</main>;
   if (user === null) return <Login onLogin={setUser} />;
-  return <Dashboard user={user} onLogout={() => void client.logout().finally(() => setUser(null))} />;
+  return <Dashboard user={user} standalone={standalone} onLogout={() => void client.logout().finally(() => setUser(null))} />;
 }

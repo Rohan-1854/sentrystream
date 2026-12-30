@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "compilerOptions": { "resolveJsonModule": true, "allowImportingTsExtensions": true, "paths": { "zod": ["./node_modules/zod"] } }, "include": ["src", "browser"] }

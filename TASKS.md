@@ -26,3 +26,4 @@ Owner is who may edit the files. Status: TODO, DOING, REVIEW (done, waiting for 
 | 20 | P1 | PDF summary counted only the listed 5,000 incidents | Claude | DONE |
 | 21 | P2 | Model card and evidence check | Codex | DONE: merged |
 | 22 | P0 | Phone queue could lose or repeat an answer in rare cases | Codex | REVIEW: merged and tested, waits for the phone scene |
+| 23 | P1 | Version of the dashboard that runs without a server | Claude | REVIEW: on `feature/browser-version`, not hosted |

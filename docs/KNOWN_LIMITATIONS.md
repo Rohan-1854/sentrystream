@@ -31,6 +31,12 @@
 - The events service remembers the last 50 runs of a feed. If Kafka's position is reset and older runs are read again, their
   alerts can appear twice.
 
+**Browser version (`web/browser`)**
+- It plays two drawn clips with exact boxes. No model runs, so it says nothing about detection quality.
+- One tab stands in for Kafka, PostgreSQL and the API. It shows the alert rules and recovery, not how the services behave.
+- Questions are answered by counting words it knows, not by a language model.
+- Two tabs open at once each keep their own alerts, and the last one to save wins.
+
 **Not done yet**
 - The VisDrone page and repository name no licence (checked 30 Dec 2026), so permission for commercial use is unknown. No VisDrone
   image, label or trained model is in this repository.

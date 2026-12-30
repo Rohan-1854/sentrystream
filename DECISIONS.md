@@ -11,3 +11,4 @@
 | 7 | Unmeasured or unlogged numbers leave the README until measured again (30 Dec) | The TensorRT and PyTorch time comparison had no saved result |
 | 8 | Codex works in its own folder, `E:\sentrystream-review`, on branch `review/release-evidence` | Two tools switching branches in one folder would overwrite each other |
 | 9 | Something first seen inside a zone counts as "inside" (30 points), not "entered" (60) (30 Dec) | In one round of `town-road`, 13 of 26 alerts said "entered" for vehicles the system never saw enter. They still raise an alert, and become serious after 10 seconds |
+| 10 | The browser version imports the real alert engine and only ports the tracker (30 Dec) | A second copy of the rules could drift. The Python tracker cannot run in a page, so a test compares the port with Python's results |

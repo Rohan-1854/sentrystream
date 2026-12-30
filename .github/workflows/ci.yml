@@ -87,6 +87,8 @@ jobs:
       - run: npm test
       - if: matrix.app == 'web'
         run: npm run build
+      - if: matrix.app == 'web'
+        run: npm run build:browser
 
   images:
     runs-on: ubuntu-latest
