@@ -9,4 +9,4 @@
 | 5 | A new copy plays drawn clips from `demo/` (30 Dec) | The real clips are not in Git, so the demo could not run at all. Drawn clips need no licence, download or graphics card |
 | 6 | Keep the old model live until the new one is better on our own clips (30 Dec) | The new one is better on road-camera images, but finds fewer objects in our drone clips |
 | 7 | Unmeasured or unlogged numbers leave the README until measured again (30 Dec) | The TensorRT and PyTorch time comparison had no saved result |
-| 8 | Codex works in its own folder, `E:\sentrystream-review`, on branch `review/codex` | Two tools switching branches in one folder would overwrite each other |
+| 8 | Codex works in its own folder, `E:\sentrystream-review`, on branch `review/release-evidence` | Two tools switching branches in one folder would overwrite each other |
