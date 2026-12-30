@@ -18,26 +18,26 @@ const plain = (text: string) => text.replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
 const time = (iso: string) => `${iso.slice(0, 16).replace('T', ' ')} UTC`;
 
 async function render({ path, title, from, to, totals, rows }: ReportData): Promise<void> {
-  const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: title } });
   const temporary = `${path}.${randomUUID()}.tmp`; // a stalled job can run twice at once
-  const file = createWriteStream(temporary);
-  doc.pipe(file);
-  doc.font('Helvetica-Bold').fontSize(18).text(title);
-  doc.font('Helvetica').fontSize(10).fillColor('#444').text(`${time(from)} to ${time(to)}`).moveDown();
-  doc.fillColor('#000').fontSize(11)
-    .text(`${totals.total} incidents: ${totals.serious} serious, ${totals.check} to check, ${totals.minor} minor. ${totals.open} not acknowledged.${rows.length < totals.total ? ` Only the newest ${rows.length} are listed.` : ''}`)
-    .moveDown();
-  for (const row of rows) {
-    if (doc.y > doc.page.height - 110) doc.addPage();
-    doc.font('Helvetica-Bold').fontSize(10).fillColor(row.level === 'serious' ? '#b3261e' : '#000')
-      .text(plain(`#${row.id}  ${row.level}  ${row.class} at ${row.zone}`));
-    doc.font('Helvetica').fontSize(9).fillColor('#333')
-      .text(plain(`${time(row.createdAt)}, ${row.stream}. Score ${row.score}: ${row.signals.map((s) => (s === 'inside' ? 'first seen inside' : s)).join(', ')}. ${row.acknowledgedBy ? `Seen by ${row.acknowledgedBy}` : 'Open'}.`))
-      .moveDown(0.6);
-  }
-  doc.moveDown().fontSize(8).fillColor('#666').text('Positions in SentryStream are simulated. Detections are made by a model and can be wrong.');
-  doc.end();
   try {
+    const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: title } });
+    const file = createWriteStream(temporary);
+    doc.pipe(file);
+    doc.font('Helvetica-Bold').fontSize(18).text(title);
+    doc.font('Helvetica').fontSize(10).fillColor('#444').text(`${time(from)} to ${time(to)}`).moveDown();
+    doc.fillColor('#000').fontSize(11)
+      .text(`${totals.total} incidents: ${totals.serious} serious, ${totals.check} to check, ${totals.minor} minor. ${totals.open} not acknowledged.${rows.length < totals.total ? ` Only the newest ${rows.length} are listed.` : ''}`)
+      .moveDown();
+    for (const row of rows) {
+      if (doc.y > doc.page.height - 110) doc.addPage();
+      doc.font('Helvetica-Bold').fontSize(10).fillColor(row.level === 'serious' ? '#b3261e' : '#000')
+        .text(plain(`#${row.id}  ${row.level}  ${row.class} at ${row.zone}`));
+      doc.font('Helvetica').fontSize(9).fillColor('#333')
+        .text(plain(`${time(row.createdAt)}, ${row.stream}. Score ${row.score}: ${row.signals.map((s) => (s === 'inside' ? 'first seen inside' : s)).join(', ')}. ${row.acknowledgedBy ? `Seen by ${row.acknowledgedBy}` : 'Open'}.`))
+        .moveDown(0.6);
+    }
+    doc.moveDown().fontSize(8).fillColor('#666').text('Positions are simulated. Boxes come from saved model output, which can be wrong, or from drawn test clips.');
+    doc.end();
     await finished(file);
     await rename(temporary, path); // a half-written report is never visible
   } catch (error) {

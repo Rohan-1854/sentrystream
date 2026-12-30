@@ -72,6 +72,20 @@ describe.skipIf(!ready)('notifications', () => {
     expect(await row(id)).toEqual({ status: 'sent', attempts: 3, error: null });
   });
 
+  it('keeps a retry that returns while the failure is still being saved', async () => {
+    const slow = { query: async (text: string, values?: unknown[]) => {
+      if (text.includes('SET error')) await new Promise((r) => setTimeout(r, 500)); // ten times the retry wait
+      return pool.query(text, values);
+    } } as unknown as Pool;
+    const notifier = await Notifier.open(rabbit, slow, options());
+    const id = await incident();
+    let calls = 0;
+    await notifier.start(async () => { if (++calls === 1) throw new Error('offline'); });
+    await notifier.request(id);
+    await until(id, 'sent');
+    expect(await row(id)).toEqual({ status: 'sent', attempts: 2, error: null });
+  });
+
   it('keeps a message that fails every time', async () => {
     const used = options();
     const notifier = await Notifier.open(rabbit, pool, used);

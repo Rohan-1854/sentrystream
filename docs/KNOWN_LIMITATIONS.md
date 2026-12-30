@@ -19,6 +19,7 @@
 - The Android app was tried on one phone through Expo Go. There is no installable build, and iPhone was not tried.
 - Short clips repeat, so busy ones raise many alerts: about one a second with our real road clips.
 - The assistant also answers questions that have nothing to do with alerts, and still lists alerts as sources.
+- Notifications are made for one worker. After a crash, or with several workers, one can be sent twice.
 - One machine, one Kafka broker, one PostgreSQL. No failover, and it has never been deployed.
 - Zones are drawn on the picture, so they only fit while the camera holds still. Of our five road clips, two are still enough.
 - Traffic is plain HTTP. Do not open it to a network you do not trust.
