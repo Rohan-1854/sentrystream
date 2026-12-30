@@ -17,7 +17,7 @@ jobs:
       STREAMS: ${{ inputs.streams }}
       FRAMES: ${{ inputs.frames }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: cp .env.example .env
       - run: docker compose up -d --build --wait api events
       - run: docker compose exec -T events node dist/tools/load-test.js --streams "$STREAMS" --frames "$FRAMES" | tee result.json

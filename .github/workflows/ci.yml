@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       # The tests use a stand-in for the model, so PyTorch is not needed here.
       - run: pip install ruff pytest numpy==2.5.5 opencv-python-headless==5.1.0.95 confluent-kafka==2.16.2
@@ -43,8 +43,8 @@ jobs:
       REDIS_URL: redis://127.0.0.1:6379
       RABBITMQ_URL: amqp://127.0.0.1:5672
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm, cache-dependency-path: services/package-lock.json }
       - run: npm ci
       - run: npm run typecheck
@@ -66,8 +66,8 @@ jobs:
       NODE_LLAMA_CPP_SKIP_DOWNLOAD: "true"
       ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm, cache-dependency-path: assistant/package-lock.json }
       - run: npm ci
       - run: npm run typecheck
@@ -79,8 +79,8 @@ jobs:
     strategy: { matrix: { app: [web, mobile] } }
     defaults: { run: { working-directory: "${{ matrix.app }}" } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm, cache-dependency-path: "${{ matrix.app }}/package-lock.json" }
       - run: npm ci
       - run: npx tsc --noEmit
@@ -92,6 +92,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: cp .env.example .env
       - run: docker compose build

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Pool } from 'pg';
 import { testDatabase } from './db.js';
 
 const ready = process.env.DATABASE_URL && process.env.REDIS_URL;
@@ -14,6 +15,7 @@ describe.skipIf(!ready)('reports', () => {
   let app: INestApplication;
   let base: string;
   let folder: string;
+  let database: Pool;
   const closers: (() => Promise<unknown>)[] = [];
   const tokens: Record<string, string> = {};
   const call = (method: string, path: string, who: string, key?: string, body?: unknown) =>
@@ -34,6 +36,7 @@ describe.skipIf(!ready)('reports', () => {
     const { startReportWorker } = await import('../src/jobs/reports.js');
     const { pool, drop } = await testDatabase(process.env.DATABASE_URL!);
     closers.push(drop);
+    database = pool;
     app = await createApi(pool, true);
     closers.unshift(() => app.close());
     await app.listen(0, '127.0.0.1');
@@ -67,6 +70,18 @@ describe.skipIf(!ready)('reports', () => {
     expect(bytes.toString('latin1').match(/\/Type \/Page\b/g)!.length).toBeGreaterThan(3);
     expect((await call('GET', `/reports/${id}`, 'mia')).status).toBe(404);
     expect((await call('GET', `/reports/${id}/file`, 'mia')).status).toBe(404);
+  });
+
+  it('counts every incident of the period, also those too many to list', async () => {
+    const { loadReport } = await import('../src/jobs/reports.js');
+    await database.query(`INSERT INTO incidents (key, stream, zone_id, track_id, class, score, level, signals, first_video_s, last_video_s, lat, lon)
+      SELECT 'more' || n, 's', 1, n, 'car', 30, CASE WHEN n <= 100 THEN 'minor' ELSE 'check' END, '["inside"]', 0, 1, 1, 2 FROM generate_series(1, 4900) n`);
+    await database.query(`UPDATE incidents SET acknowledged_by = (SELECT id FROM users LIMIT 1), acknowledged_at = now() WHERE key IN ('k1', 'k2')`);
+    const report = await loadReport(database, 'x', { hours: 24, requestedBy: 1, requestedAt: new Date(Date.now() + 1000).toISOString() });
+    expect(report.rows).toHaveLength(5000);
+    expect(report.totals).toEqual({ total: 5100, serious: 200, check: 4800, minor: 100, open: 5098 });
+    const none = await loadReport(database, 'x', { hours: 1, requestedBy: 1, requestedAt: '2020-01-01T00:00:00Z' });
+    expect(none.totals.total).toBe(0);
   });
 
   it('rejects bad requests', async () => {
