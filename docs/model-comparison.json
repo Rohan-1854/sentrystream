@@ -1,0 +1,198 @@
+{
+ "note": "Image size 960. old = VisDrone only, 60 epochs. new = continued on VisDrone + UVH-26, stopped after 7 of 15 epochs. The best checkpoint was picked on a mix that includes both validation sets.",
+ "validation": {
+  "uvh26_330_images": {
+   "old": {
+    "precision": 0.2592,
+    "recall": 0.2309,
+    "map50": 0.1449,
+    "map50_95": 0.0841,
+    "model_ms": 9.3,
+    "map50_by_class": {
+     "bicycle": 0.017,
+     "car": 0.503,
+     "van": 0.009,
+     "truck": 0.11,
+     "awning-tricycle": 0.15,
+     "bus": 0.056,
+     "motor": 0.169
+    }
+   },
+   "new": {
+    "precision": 0.6536,
+    "recall": 0.5839,
+    "map50": 0.6233,
+    "map50_95": 0.472,
+    "model_ms": 8.9,
+    "map50_by_class": {
+     "bicycle": 0.387,
+     "car": 0.871,
+     "van": 0.179,
+     "truck": 0.652,
+     "auto": 0.854,
+     "bus": 0.565,
+     "motor": 0.855
+    }
+   }
+  },
+  "visdrone_548_images_merged_classes": {
+   "old": {
+    "precision": 0.4978,
+    "recall": 0.4066,
+    "map50": 0.3933,
+    "map50_95": 0.2366,
+    "model_ms": 9.3,
+    "map50_by_class": {
+     "pedestrian": 0.396,
+     "bicycle": 0.107,
+     "car": 0.794,
+     "van": 0.413,
+     "truck": 0.322,
+     "awning-tricycle": 0.19,
+     "bus": 0.496,
+     "motor": 0.429
+    }
+   },
+   "new": {
+    "precision": 0.5548,
+    "recall": 0.401,
+    "map50": 0.4119,
+    "map50_95": 0.2542,
+    "model_ms": 7.7,
+    "map50_by_class": {
+     "person": 0.399,
+     "bicycle": 0.125,
+     "car": 0.78,
+     "van": 0.411,
+     "truck": 0.326,
+     "auto": 0.3,
+     "bus": 0.472,
+     "motor": 0.482
+    }
+   }
+  }
+ },
+ "own_clips": {
+  "note": "21 frames, 752 objects, image size 1280. Starting boxes came from these two models and a person corrected them, so this is not an independent benchmark.",
+  "old": {
+   "map50_common_classes": 0.69,
+   "by_class": {
+    "person": {
+     "objects": 33,
+     "ap50": 0.652
+    },
+    "car": {
+     "objects": 329,
+     "ap50": 0.907
+    },
+    "van": {
+     "objects": 38,
+     "ap50": 0.418
+    },
+    "truck": {
+     "objects": 81,
+     "ap50": 0.776
+    },
+    "auto": {
+     "objects": 14,
+     "ap50": 0.565
+    },
+    "bus": {
+     "objects": 15,
+     "ap50": 0.56
+    },
+    "motor": {
+     "objects": 242,
+     "ap50": 0.954
+    }
+   },
+   "clips": {
+    "bengaluru-jam": {
+     "objects": 152,
+     "found": 141,
+     "wrong": 2
+    },
+    "kerala-road": {
+     "objects": 195,
+     "found": 173,
+     "wrong": 2
+    },
+    "lake-highway": {
+     "objects": 73,
+     "found": 66,
+     "wrong": 3
+    },
+    "punjab-road": {
+     "objects": 168,
+     "found": 163,
+     "wrong": 0
+    },
+    "town-road": {
+     "objects": 164,
+     "found": 156,
+     "wrong": 2
+    }
+   }
+  },
+  "new": {
+   "map50_common_classes": 0.689,
+   "by_class": {
+    "person": {
+     "objects": 33,
+     "ap50": 0.602
+    },
+    "car": {
+     "objects": 329,
+     "ap50": 0.893
+    },
+    "van": {
+     "objects": 38,
+     "ap50": 0.544
+    },
+    "truck": {
+     "objects": 81,
+     "ap50": 0.761
+    },
+    "auto": {
+     "objects": 14,
+     "ap50": 0.631
+    },
+    "bus": {
+     "objects": 15,
+     "ap50": 0.555
+    },
+    "motor": {
+     "objects": 242,
+     "ap50": 0.84
+    }
+   },
+   "clips": {
+    "bengaluru-jam": {
+     "objects": 152,
+     "found": 106,
+     "wrong": 2
+    },
+    "kerala-road": {
+     "objects": 195,
+     "found": 146,
+     "wrong": 1
+    },
+    "lake-highway": {
+     "objects": 73,
+     "found": 71,
+     "wrong": 7
+    },
+    "punjab-road": {
+     "objects": 168,
+     "found": 120,
+     "wrong": 0
+    },
+    "town-road": {
+     "objects": 164,
+     "found": 116,
+     "wrong": 0
+    }
+   }
+  }
+ }
+}

@@ -34,7 +34,7 @@ services:
       ASSISTANT_URL: http://assistant:3100
       MEDIA_DIR: /data/videos
       REPORTS_DIR: /data/reports
-    volumes: ["./data/videos:/data/videos:ro", "reports:/data/reports"]
+    volumes: ["${CLIPS_DIR:-./demo}/videos:/data/videos:ro", "reports:/data/reports"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -94,7 +94,7 @@ services:
     init: true
     restart: unless-stopped
     command: ["python", "-u", "replay.py", "--kafka", "kafka:9092", "--videos", "/data/videos", "--detections", "/data/detections", "--state", "/state"]
-    volumes: ["./data/videos:/data/videos:ro", "./data/detections:/data/detections:ro"]
+    volumes: ["${CLIPS_DIR:-./demo}/videos:/data/videos:ro", "${CLIPS_DIR:-./demo}/detections:/data/detections:ro"]
     depends_on:
       events: { condition: service_started }
 

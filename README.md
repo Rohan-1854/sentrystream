@@ -24,15 +24,19 @@ flowchart LR
 
 ## Run it
 
-You need Docker, and clips with saved detections in `data/videos/NAME.mp4` and `data/detections/NAME.json`. No graphics
-card is needed, because the saved detections are played back as if they were live.
+You need Docker. No downloads, real footage or graphics card: the project plays two **synthetic** clips from `demo/`,
+drawn by `inference/make_demo.py`, with their exact boxes saved next to them.
 
 ```sh
 cp .env.example .env          # then change the passwords
 docker compose up --build     # dashboard on http://localhost:8080
 ```
 
-Log in as `admin` or `operator` with the passwords from `.env`. The `town-road` camera starts with a zone on its side lane.
+Log in as `admin` or `operator` with the passwords from `.env`. Both clips start with a zone, so alerts appear within about
+half a minute.
+
+To play your own clips, put them in `data/videos/NAME.mp4` with saved detections in `data/detections/NAME.json`
+(`inference/cache_detections.py` makes them), and set `CLIPS_DIR=./data` in `.env`.
 
 To ask questions about past alerts, fetch the models once (1.1 GB) and add the assistant:
 
@@ -73,12 +77,12 @@ acknowledge request with the same key has no second effect.
 
 ## Results
 
-Measured on a laptop with an NVIDIA RTX 3050 (4 GB). The raw numbers are in `docs/`.
+Measured on a laptop with an NVIDIA RTX 3050 (4 GB). [docs/VALIDATION.md](docs/VALIDATION.md) lists the evidence for each number,
+and which ones still have to be repeated.
 
 | What | Result |
 |---|---|
 | Finding objects in drone images (VisDrone, 548 validation images) | mAP50 0.396, up from 0.302, by raising the image size from 640 to 1280 |
-| Time per frame at 1280 | 8.5 ms with TensorRT, 14.8 ms with PyTorch |
 | Four live feeds at once, every second frame analysed | 95 frames a second in total, median delay 52 ms, 95% under 120 ms |
 | Events service, 30 objects per frame | 664 frames a second (one short run) |
 | Naming vehicles (5,170 from the VisDrone test images) | YOLO 82.7%, ResNet18 81.4%, both together 84.6% |
@@ -86,6 +90,8 @@ Measured on a laptop with an NVIDIA RTX 3050 (4 GB). The raw numbers are in `doc
 | Assistant, 17 questions with known answers | 15 answered correctly, about 4 seconds each on the processor. One of those also gave a wrong extra detail. The prompt was improved on these questions, so this is a check, not an accuracy figure |
 
 ## Limits
+
+The full list is in [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
 - The clips are recordings played as if they were live, and the drone positions are simulated.
 - Zones are drawn on the picture, so they only fit while the camera holds still. Of the five clips, `town-road` and
@@ -107,6 +113,11 @@ cd mobile && npm test
 ```
 
 GitHub Actions runs all of them and builds the images. The load test is started by hand from the Actions tab.
+
+## How it was built
+
+Written by Rohan Raj with AI assistance: Claude Code for the implementation and OpenAI Codex as a reviewer. Decisions are in
+[DECISIONS.md](DECISIONS.md) and the review conversation is in [chat.md](chat.md).
 
 ## Licence
 
