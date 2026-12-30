@@ -22,7 +22,7 @@ from sentry.detector import BatchingDetector, YoloDetector
 from sentry.telemetry import SimulatedFlight
 from worker import StreamWorker
 
-HOME = (30.95, 75.60)
+HOME = (31.224, 75.773)
 
 
 def run(jobs: list[tuple[str, Path]], detector: BatchingDetector, kafka: str, frames: int | None,

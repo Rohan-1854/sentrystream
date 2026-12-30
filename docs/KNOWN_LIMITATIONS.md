@@ -26,8 +26,6 @@
   alerts can appear twice.
 
 **Not done yet**
-- This version still needs a full check of REST, GraphQL, roles, sessions, migrations, Kafka delivery and PDF reports together.
-- It has not been installed from a clean copy.
 - The Android app has never run on a phone.
 - GitHub Actions has never run.
 - The terms for the VisDrone images are not confirmed.

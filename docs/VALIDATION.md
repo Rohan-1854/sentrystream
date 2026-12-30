@@ -12,6 +12,10 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | Kafka resending the end of an old run no longer repeats an alert | `processor.db.test.ts`: fails on the code at 069a725, passes now |
 | Services and assistant types are correct | `npx tsc --noEmit`, 30 Dec 2026 |
 | No password from `.env` and no known key format in Git history | Searched all 20 commits up to 069a725 |
+| A clean clone starts with only the README steps and `.env.example`, in 1 min 37 s | `E:\ss-clean`, 30 Dec 2026. The base images were already on the laptop, so a first download takes longer |
+| On that clean copy: login, roles, synthetic alerts, acknowledge with a repeated key, PDF report, video, and logout on the server all work | [end-to-end.mjs](../infra/checks/end-to-end.mjs): 12 of 12 checks. Dashboard also checked in Chrome, no console errors |
+| Killing the worker twice gives the same 7 alerts as an undisturbed run | [kill-check.json](kill-check.json), synthetic clip |
+| Events service: 3,031 and 3,983 frames a second in two runs, 8 feeds with 30 objects each | [load-test.json](load-test.json), made-up tracks, one laptop, processing only |
 | mAP50 on 548 VisDrone validation images: 0.302 at size 640, 0.396 at 1280 (mAP50-95: 0.169, 0.231) | [accuracy.json](accuracy.json) |
 | Continued training on VisDrone and UVH-26, 15 epochs: mAP50 on 330 UVH-26 road-camera images 0.145 to 0.650, on VisDrone 0.393 to 0.424 (merged classes, size 960) | [model-comparison.json](model-comparison.json). These images also helped choose the checkpoint, so the scores are slightly optimistic |
 | On these 21 JPEG frames from our own clips, common-class mAP50 was 0.590 for epoch 10 and 0.687 for the old model | [model-comparison.json](model-comparison.json). The labels may favour the old model, so this cannot show which one generalizes better |
@@ -27,10 +31,9 @@ These came from runs in earlier sessions. Do not quote them until they are repea
 
 | Claim | How to repeat |
 |---|---|
-| Killing the worker twice gives the same 30 alerts | `python inference/kill_check.py` |
-| Events service handles 664 frames a second | `services/src/tools/load-test.ts` |
+| The same crash test on a real clip gives 30 alerts both ways | `python inference/kill_check.py --clips data --name town-road --zone ...` |
 | Hourly query 209 ms or more, now 2.5 ms | [DATABASE.md](DATABASE.md) has single-run notes, no raw output |
-| TensorRT 8.5 ms, PyTorch 14.8 ms per frame | No log found. `accuracy.json` has 13.6 ms for PyTorch |
+| TensorRT 8.5 ms, PyTorch 14.8 ms per frame | `python inference/measure_speed.py --out docs/speed.json`, on mains power. A run on battery was thrown away |
 
 ## Checkpoints compared
 

@@ -55,7 +55,7 @@ To run the real model on an NVIDIA card, stop `replay` and use `inference/stream
 **No alert is lost or doubled when a service crashes.** The worker sends its detections, waits for Kafka to confirm, and
 only then saves its position. The events service stores its position, the alerts and the outgoing messages in one database
 transaction, and skips frames it has already handled. In a test, killing the Python worker twice during a run gave the
-same 30 alerts as an undisturbed run
+same alerts as an undisturbed run
 (`python inference/kill_check.py`).
 
 **All feeds share one model.** Frames that arrive within 4 ms of each other go through the graphics card together.
@@ -84,7 +84,7 @@ and which ones still have to be repeated.
 |---|---|
 | Finding objects in drone images (VisDrone, 548 validation images) | mAP50 0.396, up from 0.302, by raising the image size from 640 to 1280 |
 | Four live feeds at once, every second frame analysed | 95 frames a second in total, median delay 52 ms, 95th percentile 120 ms |
-| Events service, 30 objects per frame | 664 frames a second (one short run) |
+| Events service, 8 feeds with 30 made-up objects per frame | 3,031 and 3,983 frames a second in two runs |
 | Naming vehicles (5,170 from the VisDrone test images) | YOLO 82.7%, ResNet18 81.4%, both together 84.6% |
 | Hourly chart query, 300,000 alerts | 2.5 ms, was at least 209 ms ([why](docs/DATABASE.md)) |
 | Assistant, 17 questions with known answers | 15 answered correctly, about 4 seconds each on the processor. One of those also gave a wrong extra detail. The prompt was improved on these questions, so this is a check, not an accuracy figure |
@@ -110,6 +110,7 @@ cd services && npm test        # needs DATABASE_URL, REDIS_URL and RABBITMQ_URL,
 cd assistant && npm test       # needs DATABASE_URL
 cd web && npm test
 cd mobile && npm test
+node infra/checks/end-to-end.mjs   # the whole system with the synthetic clips, while it runs
 ```
 
 GitHub Actions runs all of them and builds the images. The load test is started by hand from the Actions tab.

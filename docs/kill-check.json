@@ -1,0 +1,11 @@
+{
+ "clip": "demo-gate",
+ "frames": 864,
+ "killed_after_frames": [
+  300,
+  600
+ ],
+ "alerts_uninterrupted": 7,
+ "alerts_with_kills": 7,
+ "identical": true
+}

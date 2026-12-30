@@ -115,7 +115,7 @@ def main() -> None:
     parser.add_argument("--saved", type=Path, help="replay this detections file instead of running the model")
     parser.add_argument("--kafka", default="127.0.0.1:9094")
     parser.add_argument("--state", type=Path, default=Path("data/state"))
-    parser.add_argument("--home", type=float, nargs=2, default=(30.95, 75.60), metavar=("LAT", "LON"))
+    parser.add_argument("--home", type=float, nargs=2, default=(31.224, 75.773), metavar=("LAT", "LON"))
     parser.add_argument("--stride", type=int, default=1, help="analyse every n-th frame")
     parser.add_argument("--restart", action="store_true", help="forget the checkpoint and start a new run")
     parser.add_argument("--fast", action="store_true", help="do not wait for real time")

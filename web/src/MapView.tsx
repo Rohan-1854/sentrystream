@@ -10,7 +10,7 @@ export const MapView = memo(function MapView({ buffer, flagged }: { buffer: Fram
   alerts.current = flagged;
 
   useEffect(() => {
-    const map = L.map(element.current!, { preferCanvas: true }).setView([30.95, 75.6], 18);
+    const map = L.map(element.current!, { preferCanvas: true }).setView([31.224, 75.773], 17);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
     const layer = L.layerGroup().addTo(map);
     let centred = '';
@@ -19,7 +19,7 @@ export const MapView = memo(function MapView({ buffer, flagged }: { buffer: Fram
       layer.clearLayers();
       if (!frame || Date.now() - frame.sentAt > 3000) return;
       const drone: L.LatLngExpression = [frame.telemetry.lat, frame.telemetry.lon];
-      if (centred !== frame.stream) { map.setView(drone, 18); centred = frame.stream; }
+      if (centred !== frame.stream) { map.setView(drone, 17); centred = frame.stream; }
       L.circleMarker(drone, { radius: 7, color: '#1b2a30', weight: 2, fillColor: '#fff', fillOpacity: 1 }).bindTooltip('Drone').addTo(layer);
       for (const t of frame.tracks) {
         const alert = alerts.current.has(t.id);

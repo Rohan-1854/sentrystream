@@ -42,7 +42,7 @@ def main() -> None:
     parser.add_argument("--state", type=Path, default=Path("data/state/replay"))
     parser.add_argument("--kafka", default="127.0.0.1:9094")
     parser.add_argument("--stride", type=int, default=2)
-    parser.add_argument("--home", type=float, nargs=2, default=(30.95, 75.60), metavar=("LAT", "LON"))
+    parser.add_argument("--home", type=float, nargs=2, default=(31.224, 75.773), metavar=("LAT", "LON"))
     parser.add_argument("--rounds", type=int, help="stop after this many, instead of never")
     args = parser.parse_args()
     names = sorted(p.stem for p in args.detections.glob("*.json") if (args.videos / f"{p.stem}.mp4").exists())

@@ -4,12 +4,12 @@ Owner is who may edit the files. Status: TODO, DOING, REVIEW (done, waiting for 
 
 | # | P | Task | Owner | Status |
 |---|---|---|---|---|
-| 1 | P0 | Synthetic demo so a clean copy runs | Claude | DOING: made, not yet run in Docker |
-| 2 | P0 | Run the full stack in Docker and check it in the browser | Claude | TODO, after training (memory) |
-| 3 | P0 | Install from a clean copy using only the README | Claude | DOING |
+| 1 | P0 | Synthetic demo so a clean copy runs | Claude | DONE |
+| 2 | P0 | Run the full stack in Docker and check it in the browser | Claude | DONE on the clean copy, 12 of 12 checks and in Chrome |
+| 3 | P0 | Install from a clean copy using only the README | Claude | DONE |
 | 4 | P0 | Services and assistant tests against real PostgreSQL, Redis and RabbitMQ | Claude | DONE: 36 and 6 pass, none skipped |
-| 5 | P0 | Repeat the crash test and load test on synthetic clips, save the results | Claude | TODO, after 2 |
-| 6 | P0 | Measure TensorRT and PyTorch times again and save them | Claude | TODO, after training |
+| 5 | P0 | Repeat the crash test and load test on synthetic clips, save the results | Claude | DONE |
+| 6 | P0 | Measure TensorRT and PyTorch times again and save them | Claude | BLOCKED: laptop must be on mains power |
 | 7 | P0 | Compare the finished model with the old one, choose, document | Claude | DONE: VisDrone model stays live |
 | 8 | P0 | README and CV contain only claims listed in docs/VALIDATION.md | Claude | DOING |
 | 9 | P0 | Independent review: login and sessions, event processing, SQL | Codex | DOING |
