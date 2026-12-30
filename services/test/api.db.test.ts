@@ -97,6 +97,14 @@ describe.skipIf(!url)('api', () => {
     expect((await refresh(second.refreshToken)).status).toBe(401);
   });
 
+  it('gives new tokens to only one of two requests with the same refresh token, then ends the session', async () => {
+    const { refreshToken } = await login('omar', 'operator-pass');
+    const answers = await Promise.all([refresh(refreshToken), refresh(refreshToken)]);
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 401]);
+    const winner = (await answers.find((a) => a.status === 200)!.json()) as { refreshToken: string };
+    expect((await refresh(winner.refreshToken)).status).toBe(401);
+  });
+
   it('acknowledges once, even with retries at the same moment', async () => {
     const id = await addIncident('serious');
     const ack = (key: string, token = operator) => call('POST', `/incidents/${id}/acknowledge`, { token, headers: { 'idempotency-key': key } });

@@ -3,6 +3,8 @@ import { transaction } from '../common/db.js';
 import type { DetectionMessage, Zone } from '../common/messages.js';
 import { type EngineState, type IncidentUpdate, step } from './engine.js';
 
+const REMEMBERED_RUNS = 50;
+
 /**
  * Applies messages for one stream. Progress, incidents and outgoing alerts are saved
  * in one transaction: after a crash either all of a batch happened or none of it did.
@@ -13,18 +15,23 @@ export async function processBatch(pool: Pool, stream: string, messages: Detecti
       `INSERT INTO stream_progress (stream, run, frame, state) VALUES ($1, '', -1, '{}') ON CONFLICT DO NOTHING`,
       [stream],
     );
-    const saved = await db.query<{ run: string; frame: number; state: EngineState }>(
-      'SELECT run, frame, state FROM stream_progress WHERE stream = $1 FOR UPDATE',
+    const saved = await db.query<{ run: string; frame: number; state: EngineState; past_runs: string[] }>(
+      'SELECT run, frame, state, past_runs FROM stream_progress WHERE stream = $1 FOR UPDATE',
       [stream],
     );
     let { run, frame, state } = saved.rows[0]!;
+    const past = saved.rows[0]!.past_runs;
     const zones = (
       await db.query<Zone>('SELECT id::int, name, polygon FROM zones WHERE stream = $1 AND active ORDER BY id', [stream])
     ).rows;
 
     let applied = 0;
     for (const message of messages) {
-      if (message.run !== run) [run, frame, state] = [message.run, -1, {}];
+      if (past.includes(message.run)) continue; // the end of an older run, sent again after a crash
+      if (message.run !== run) {
+        if (run) past.push(run);
+        [run, frame, state] = [message.run, -1, {}];
+      }
       if (message.frame <= frame) continue; // sent twice by a restarted worker
       for (const update of step(state, message, zones)) await save(db, stream, update);
       frame = message.frame;
@@ -32,8 +39,8 @@ export async function processBatch(pool: Pool, stream: string, messages: Detecti
     }
     if (applied > 0) {
       await db.query(
-        'UPDATE stream_progress SET run = $2, frame = $3, state = $4, updated_at = now() WHERE stream = $1',
-        [stream, run, frame, JSON.stringify(state)],
+        'UPDATE stream_progress SET run = $2, frame = $3, state = $4, past_runs = $5, updated_at = now() WHERE stream = $1',
+        [stream, run, frame, JSON.stringify(state), past.slice(-REMEMBERED_RUNS)],
       );
     }
     return applied;

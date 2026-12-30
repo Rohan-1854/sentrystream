@@ -43,6 +43,15 @@ describe.skipIf(!url)('processor', () => {
     expect([await incidents(), await waiting()]).toEqual(before);
   });
 
+  it('does not repeat alerts when only the end of an older run is replayed', async () => {
+    const second = [message(0, 'r2'), message(1, 'r2')];
+    await processBatch(pool, 's', [...messages, ...second]);
+    const before = [await incidents(), await waiting()];
+    await processBatch(pool, 's', [...messages.slice(10), ...second]);
+    expect([await incidents(), await waiting()]).toEqual(before);
+    expect(await processBatch(pool, 's', [message(2, 'r2')])).toBe(1);
+  });
+
   it('saves nothing when a batch fails half way', async () => {
     const bad = { ...message(5), tracks: [{ ...message(5).tracks[0]!, id: 2, lat: null as unknown as number }] };
     await expect(processBatch(pool, 's', [...messages.slice(0, 5), bad])).rejects.toThrow();
@@ -64,5 +73,17 @@ describe.skipIf(!url)('processor', () => {
     expect(await waiting()).toBe(2);
     expect(await relayOutbox(pool, { sendBatch: async () => [] })).toBe(2);
     expect(await waiting()).toBe(0);
+  });
+
+  it('may send an alert twice after a crash, but with the same incident id', async () => {
+    await processBatch(pool, 's', messages);
+    const sent: string[][] = [];
+    const ids = (batch: { topicMessages?: { messages: { value: unknown }[] }[] }) =>
+      batch.topicMessages!.flatMap((t) => t.messages.map((m) => JSON.parse(String(m.value)).incidentId as string));
+    const crash = async (batch: never) => { sent.push(ids(batch)); throw new Error('crashed after sending'); };
+    await expect(relayOutbox(pool, { sendBatch: crash })).rejects.toThrow('crashed');
+    await relayOutbox(pool, { sendBatch: async (batch) => { sent.push(ids(batch)); return []; } });
+    expect(sent[0]).toEqual(sent[1]);
+    expect(sent[0]).toHaveLength(2);
   });
 });
