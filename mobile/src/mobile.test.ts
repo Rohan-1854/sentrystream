@@ -29,6 +29,15 @@ describe('outbox', () => {
     expect(second.size).toBe(0);
   });
 
+  it('still sends after a flush that had nothing to do', async () => {
+    const sent: number[] = [];
+    const box = new Outbox(memory(), async (i) => { sent.push(i.incidentId); }, () => 'k');
+    await box.flush(); // the app does this when it starts
+    await box.add(5);
+    await box.flush();
+    expect([sent, box.size]).toEqual([[5], 0]);
+  });
+
   it('drops an alert someone else acknowledged first, and goes on', async () => {
     const sent: number[] = [];
     const box = new Outbox(memory(), async (i) => { sent.push(i.incidentId); if (i.incidentId === 1) throw new ApiError(409, 'Already acknowledged'); }, () => 'k');

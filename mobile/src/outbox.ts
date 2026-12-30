@@ -35,6 +35,7 @@ export class Outbox {
   /** Sends in order and stops at the first connection problem. */
   flush(): Promise<void> {
     return (this.flushing ??= (async () => {
+      await null; // with nothing to send, `finally` would otherwise run before `flushing` is set, and block it for good
       try {
         while (this.items[0]) {
           const item = this.items[0];

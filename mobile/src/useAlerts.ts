@@ -48,9 +48,11 @@ export function useAlerts(session: Session, open: boolean) {
     return () => { current = false; };
   }, [load, open]);
 
+  const latest = useRef(load); // changing tabs must not reconnect
+  useEffect(() => { latest.current = load; }, [load]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const soon = () => { clearTimeout(timer); timer = setTimeout(() => void load(), 300); }; // a burst of alerts causes one reload
+    const soon = () => { clearTimeout(timer); timer = setTimeout(() => void latest.current(), 300); }; // a burst of alerts causes one reload
     const socket = io(session.server, {
       path: '/live', transports: ['websocket'],
       auth: (send) => { session.liveToken().then((token) => send({ token, alertsOnly: true }), () => send({})); },
@@ -61,10 +63,10 @@ export function useAlerts(session: Session, open: boolean) {
     // Android cuts connections of apps in the background, so close it there and reopen on return.
     const state = AppState.addEventListener('change', (next) => { if (next === 'active') socket.connect(); else if (next === 'background') socket.disconnect(); });
     return () => { clearTimeout(timer); state.remove(); socket.removeAllListeners(); socket.disconnect(); };
-  }, [session, load]);
+  }, [session]);
 
   const acknowledge = useCallback(async (id: number) => {
-    await outbox.current!.add(id);
+    try { await outbox.current!.add(id); } catch (e) { setError(`Could not save your answer: ${(e as Error).message}`); return; }
     setItems((old) => old.map((i) => (i.id === id ? { ...i, acknowledgedAt: new Date().toISOString(), acknowledgedBy: session.user?.username ?? null } : i)));
     setWaiting(outbox.current!.size);
     await load();

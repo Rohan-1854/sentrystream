@@ -54,6 +54,7 @@ export function AlertsScreen({ session, onLogout }: { session: Session; onLogout
       {error !== '' && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
       {loading && items.length === 0 ? <ActivityIndicator color={colors.accent} style={styles.spinner} /> : (
         <FlatList data={items} renderItem={render} keyExtractor={(i) => String(i.id)} onEndReached={() => void loadMore()} onEndReachedThreshold={0.5}
+          maintainVisibleContentPosition={{ minIndexForVisible: 0 }} // new alerts must not move the button under a finger
           refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} tintColor={colors.accent} />}
           ListEmptyComponent={<Text style={styles.empty}>No alerts. New ones appear here by themselves.</Text>} />
       )}
