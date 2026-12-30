@@ -1,4 +1,4 @@
-revision aab09bc, 2026-12-30 15:47 IST, clean copy, empty database, synthetic clips
+revision 5cde8f3, 2026-12-30 17:31 IST, new images, empty database, synthetic clips
 PASS the page loads 
 PASS a wrong password is refused 
 PASS admin and operator log in 
