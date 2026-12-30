@@ -6,7 +6,7 @@ import type { Detections, Incident } from '../src/api';
 import { answer } from './answer';
 import reference from './reference.json';
 import { report } from './report';
-import { BrowserServer, expectedAlerts } from './server';
+import { BrowserServer, expectedAlerts, KEEP } from './server';
 import { type Box, Tracker } from './tracker';
 import { type Clip, FPS, ReplayWorker, wholeRound } from './worker';
 
@@ -26,7 +26,8 @@ function start(storage?: Storage) {
     return { status: response.status, body: response.status === 204 ? null : await response.json() };
   };
   const incidents = async (search = {}) => (await json('/graphql', 'POST', { variables: { search: { limit: 100, ...search } } })).body.data.incidents as Incident[];
-  return { server, run, json, incidents };
+  const sleep = (seconds: number) => { now += seconds * 1000; server.tick(); };
+  return { server, run, sleep, json, incidents };
 }
 
 describe('same results as the Python version', () => {
@@ -78,7 +79,7 @@ describe('crash', () => {
     expect(server.crashReport).toMatchObject({ down: true, checks: [] });
     run(41 + 2); // the rest of the round
     expect(server.crashReport!.down).toBe(false);
-    expect(server.crashReport!.checks.map((c) => [c.stream, c.same]).sort()).toEqual([['demo-gate', true], ['demo-road', true]]);
+    expect(server.crashReport!.checks.map((c) => [c.stream, 'same' in c && c.same]).sort()).toEqual([['demo-gate', true], ['demo-road', true]]);
     const all = await incidents();
     expect(new Set(all.map((i) => i.id)).size).toBe(all.length);
   });
@@ -86,7 +87,37 @@ describe('crash', () => {
   it('two crashes in one round are also safe', () => {
     const { server, run } = start();
     run(8); server.crash(); run(9); server.crash(); run(45);
-    expect(server.crashReport!.checks.map((c) => c.same)).toEqual([true, true]);
+    expect(server.crashReport!.checks.map((c) => 'same' in c && c.same)).toEqual([true, true]);
+  });
+
+  it('skips the comparison, with the reason, when a zone changed, even if it was changed back', async () => {
+    const { server, run, json } = start();
+    run(8); server.crash(); run(6);
+    const { body } = await json('/zones', 'POST', { stream: 'demo-gate', name: 'New', polygon: [[0, 0], [1, 0], [1, 1]] });
+    run(2);
+    expect(server.crashReport!.checks).toEqual([{ stream: 'demo-gate', skipped: expect.stringContaining('zone was changed') }]);
+    await json(`/zones/${body.id}`, 'DELETE');
+    run(45);
+    expect(server.crashReport!.checks).toHaveLength(2);
+    expect(server.crashReport!.checks[1]).toMatchObject({ stream: 'demo-road', same: true });
+    server.crash(); run(45); // the next whole round is fair again
+    expect(server.crashReport!.checks.map((c) => 'same' in c && c.same)).toEqual([true, true]);
+  });
+
+  it('a zone changed in the same round before the crash also makes the comparison unfair', async () => {
+    const { server, run, json } = start();
+    run(5);
+    const { body } = await json('/zones', 'POST', { stream: 'demo-gate', name: 'New', polygon: [[0, 0], [1, 0], [1, 1]] });
+    run(3); await json(`/zones/${body.id}`, 'DELETE'); run(1);
+    server.crash(); run(6);
+    expect(server.crashReport!.checks).toMatchObject([{ stream: 'demo-gate', skipped: expect.any(String) }]);
+  });
+
+  it('does not credit a later round when the interrupted one was abandoned', () => {
+    const { server, run, sleep } = start();
+    run(8); server.crash(); run(6); sleep(3600); run(45);
+    expect(server.crashReport!.checks).toHaveLength(2);
+    expect(server.crashReport!.checks.every((c) => 'skipped' in c && c.skipped.includes('asleep'))).toBe(true);
   });
 
   it('starts a new round after the tab was asleep', () => {
@@ -144,6 +175,35 @@ describe('server answers', () => {
     const full = start(storage);
     full.run(20);
     expect(() => full.server.persist()).not.toThrow();
+    expect(full.server.notice).toContain('not saving');
+    vi.mocked(storage.setItem).mockRestore();
+    full.server.persist(); // tries again
+    expect(full.server.notice).toBe('');
+    expect(start().server.notice).toContain('not saving');
+    vi.spyOn(storage, 'removeItem').mockImplementation(() => { throw new Error('blocked'); });
+    expect(() => full.server.reset()).not.toThrow();
+  });
+
+  it('does not save again after a reset, while the page is closing', async () => {
+    const storage = memory();
+    const { server, run } = start(storage);
+    run(20); server.persist(); server.reset(); run(20); server.persist();
+    expect(await start(storage).incidents()).toEqual([]);
+  });
+
+  it('keeps only the newest alerts', async () => {
+    const storage = memory();
+    const first = start(storage);
+    first.run(36); first.server.persist();
+    const saved = JSON.parse(storage.getItem('sentrystream-browser-v1')!), row = saved.incidents[0];
+    saved.incidents = Array.from({ length: KEEP }, (_, i) => ({ ...row, id: i + 1 }));
+    saved.nextIncident = KEEP + 1;
+    storage.setItem('sentrystream-browser-v1', JSON.stringify(saved));
+    const second = start(storage);
+    second.run(36);
+    const all = await second.incidents({ limit: 9999 });
+    expect(all).toHaveLength(KEEP);
+    expect(all[0]!.id).toBeGreaterThan(KEEP);
   });
 
   it('counts for questions, and says so when it cannot answer', async () => {

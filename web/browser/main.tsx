@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import gate from '../../demo/detections/demo-gate.json';
 import road from '../../demo/detections/demo-road.json';
@@ -8,7 +8,7 @@ import { App } from '../src/App';
 import { link } from '../src/link';
 import '../src/styles.css';
 import { CrashTest } from './CrashTest';
-import { BrowserServer } from './server';
+import { BrowserServer, KEEP } from './server';
 
 let storage: Storage | undefined;
 try { storage = window.localStorage; } catch { /* blocked by the browser's settings */ }
@@ -19,12 +19,14 @@ setInterval(() => server.tick(), 40);
 setInterval(() => server.persist(), 2000);
 addEventListener('pagehide', () => server.persist());
 
+const Notice = () => { const text = useSyncExternalStore(server.watch, () => server.notice); return text ? <strong role="status">{text} </strong> : null; };
 const banner = (
   <p className="hint banner">
-    This version runs entirely in your browser, on two drawn clips. The tracker and alert rules are real; the video, boxes and positions are not.
-    Your zones and alerts stay on this device. Only the map background is loaded from elsewhere, OpenStreetMap.{' '}
+    This demo replays two drawn clips in your browser. The tracker and alert rules are real; the video, boxes and positions are not.
+    Your zones and alerts stay on this device. It keeps the newest {KEEP.toLocaleString('en')} alerts, and counts and reports cover only those.
+    The map background comes from OpenStreetMap. <Notice />
     <a href="https://github.com/Rohan-1854/sentrystream">See the code and the full version</a>{' '}
-    <button className="quiet" onClick={() => { server.reset(); location.reload(); }}>Start again</button>
+    <button className="quiet" onClick={() => { server.reset(); location.reload(); }}>Delete my alerts and start again</button>
   </p>
 );
 const askNote = 'This browser version answers by counting. The full version adds a small language model.';

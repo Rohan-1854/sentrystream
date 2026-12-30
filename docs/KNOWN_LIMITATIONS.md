@@ -35,6 +35,7 @@
 - It plays two drawn clips with exact boxes. No model runs, so it says nothing about detection quality.
 - One tab stands in for Kafka, PostgreSQL and the API. It shows the alert rules and recovery, not how the services behave.
 - Questions are answered by counting words it knows, not by a language model.
+- It keeps the newest 2,000 alerts. Counts and reports cover only those.
 - Two tabs open at once each keep their own alerts, and the last one to save wins.
 
 **Not done yet**

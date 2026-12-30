@@ -62,8 +62,8 @@ cd web && npm ci && npm run build:browser && npm run preview:browser   # http://
 ```
 
 `web/dist-browser` is under 1 MB of plain files, so any web host can serve it. It uses the same alert engine file as the events
-service and a TypeScript port of the Python tracker. A button stops its workers, to show that they continue from a saved point
-without losing or repeating an alert. It has no Kafka, database, login or language model, and alerts stay in the visitor's browser.
+service and a TypeScript port of the Python tracker. A button simulates an interruption, then compares that round's alerts with an
+undisturbed one. The "Publish the browser demo" workflow puts it on GitHub Pages when started by hand. It has no Kafka, database, login or language model, and alerts stay in the visitor's browser.
 
 ## How it works
 

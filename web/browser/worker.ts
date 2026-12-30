@@ -61,14 +61,14 @@ export class ReplayWorker {
   }
 
   /** Loses everything held in memory, like a killed process. Only the checkpoint is left. */
-  crash(now: number, seconds: number): { stoppedAt: number; savedAt: number } | null {
+  crash(now: number, seconds: number): { run: string; stoppedAt: number; savedAt: number } | null {
     if (this.downUntil !== null || !this.run) return null;
-    const stoppedAt = this.frame;
+    const { run, frame: stoppedAt } = this;
     this.tracker = new Tracker();
     this.run = '';
     this.frame = 0;
     this.downUntil = now + seconds * 1000;
-    return { stoppedAt, savedAt: (JSON.parse(this.checkpoint) as { frame: number }).frame };
+    return { run, stoppedAt, savedAt: (JSON.parse(this.checkpoint) as { frame: number }).frame };
   }
 
   private due(frame: number): number { return this.started + ((frame - this.first) / FPS) * 1000; }

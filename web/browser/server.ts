@@ -10,12 +10,14 @@ import { type Clip, ReplayWorker, wholeRound } from './worker';
 
 export interface Source { clip: Clip; video: string }
 interface Stored { zones: (Zone & { active: boolean })[]; incidents: Incident[]; nextZone: number; nextIncident: number }
-interface Progress { run: string; frame: number; state: EngineState; keys: Map<string, number>; zonesAtStart: string }
-export interface CrashReport { stopped: { stream: string; stoppedAt: number; savedAt: number }[]; down: boolean; repeated: number; checks: { stream: string; alerts: number; same: boolean }[] }
+interface Progress { run: string; frame: number; state: EngineState; keys: Map<string, number>; zonesAtStart: string; zonesChanged: boolean }
+export type Check = { stream: string; alerts: number; same: boolean } | { stream: string; skipped: string };
+export interface CrashReport { stopped: { stream: string; stoppedAt: number; savedAt: number }[]; down: boolean; repeated: number; checks: Check[] }
 
 const KEY = 'sentrystream-browser-v1';
-const KEEP = 2000; // newest incidents
+export const KEEP = 2000; // newest incidents
 const DOWN = 4; // seconds
+const NOT_SAVED = 'Your browser is not saving this page, so zones and alerts disappear when you reload it.';
 const LEVELS: Level[] = ['serious', 'check', 'minor'];
 const STARTING_ZONES: Omit<Zone, 'id'>[] = [
   { stream: 'demo-gate', name: 'Gate', polygon: [[0.39, 0.57], [0.65, 0.57], [0.65, 0.81], [0.39, 0.81]] },
@@ -40,14 +42,18 @@ export class BrowserServer {
   private readonly rounds = new Map<string, Map<string, string>>(); // run -> incident key -> what it says
   private readonly listeners = new Set<(event: string, data: unknown) => void>();
   private readonly watchers = new Set<() => void>();
-  private readonly crashed = new Set<string>();
+  private readonly crashed = new Map<string, string>(); // stream -> the run that was interrupted
   private readonly reports = new Map<string, Blob>();
   private unsaved = false;
+  private closed = false;
   private revived = 0;
   crashReport: CrashReport | null = null;
+  /** What a visitor should know about the kept data, if anything. */
+  notice = '';
 
   constructor(private readonly sources: Record<string, Source>, private readonly storage?: Storage, private readonly clock: () => number = Date.now) {
     this.data = this.load();
+    if (!storage) this.notice = NOT_SAVED;
     this.workers = Object.entries(sources).map(([stream, { clip }]) => new ReplayWorker(stream, clip, {
       send: (message) => this.receive(message), finished: (run) => this.roundOver(stream, run),
     }));
@@ -65,22 +71,28 @@ export class BrowserServer {
     const stopped = this.workers.flatMap((w) => { const lost = w.crash(now, DOWN); return lost ? [{ stream: w.stream, ...lost }] : []; });
     if (!stopped.length) return;
     this.revived = now + DOWN * 1000;
-    for (const { stream } of stopped) this.crashed.add(stream);
-    this.tell({ stopped, down: true, repeated: 0, checks: [] });
+    for (const { stream, run } of stopped) this.crashed.set(stream, run);
+    this.tell({ stopped: stopped.map(({ run: _, ...rest }) => rest), down: true, repeated: 0, checks: [] });
   }
 
   watch = (changed: () => void): (() => void) => { this.watchers.add(changed); return () => this.watchers.delete(changed); };
-  private tell(next: CrashReport): void { this.crashReport = next; for (const changed of this.watchers) changed(); }
+  private tell(next: CrashReport): void { this.crashReport = next; this.changed(); }
+  private changed(): void { for (const changed of this.watchers) changed(); }
+  private warn(notice: string): void { if (notice !== this.notice) { this.notice = notice; this.changed(); } }
 
   /** One frame. A frame that was already handled is dropped, as in services/src/events/processor.ts. */
   receive(message: Detections): void {
     const zones = this.zones().filter((z) => z.stream === message.stream);
     let progress = this.progress.get(message.stream);
     if (progress?.run !== message.run) {
-      progress = { run: message.run, frame: -1, state: {}, keys: new Map(), zonesAtStart: JSON.stringify(zones) };
+      const interrupted = this.crashed.get(message.stream);
+      if (interrupted && interrupted !== message.run) this.skip(message.stream, 'that round was abandoned because this tab was asleep or too slow');
+      progress = { run: message.run, frame: -1, state: {}, keys: new Map(), zonesAtStart: JSON.stringify(zones), zonesChanged: false };
       this.progress.set(message.stream, progress);
       this.rounds.set(message.stream, new Map());
     }
+    if (!progress.zonesChanged && JSON.stringify(zones) !== progress.zonesAtStart) progress.zonesChanged = true;
+    if (progress.zonesChanged && this.crashed.has(message.stream)) this.skip(message.stream, 'a zone was changed during that round');
     this.emit('detections', message);
     if (message.frame <= progress.frame) {
       if (this.crashReport) this.tell({ ...this.crashReport, repeated: this.crashReport.repeated + 1 });
@@ -111,12 +123,17 @@ export class BrowserServer {
 
   /** After an interrupted round, compares its alerts with the same round played without a stop. */
   private roundOver(stream: string, run: string): void {
-    const progress = this.progress.get(stream);
-    if (!this.crashed.delete(stream) || !this.crashReport || progress?.run !== run) return;
-    const zones = this.zones().filter((z) => z.stream === stream);
-    if (JSON.stringify(zones) !== progress.zonesAtStart) return; // a zone changed on the way, so there is nothing fair to compare with
+    if (this.crashed.get(stream) !== run) return;
+    // The zones the round really used. One changed after the last frame does not matter.
+    const zones = JSON.parse(this.progress.get(stream)!.zonesAtStart) as Zone[];
     const got = [...this.rounds.get(stream)!.values()].sort(), wanted = expectedAlerts(stream, this.sources[stream]!.clip, zones);
-    this.tell({ ...this.crashReport, checks: [...this.crashReport.checks, { stream, alerts: got.length, same: JSON.stringify(got) === JSON.stringify(wanted) }] });
+    this.settle({ stream, alerts: got.length, same: JSON.stringify(got) === JSON.stringify(wanted) });
+  }
+
+  private skip(stream: string, reason: string): void { this.settle({ stream, skipped: reason }); }
+  private settle(check: Check): void {
+    this.crashed.delete(check.stream);
+    this.tell({ ...this.crashReport!, checks: [...this.crashReport!.checks, check] });
   }
 
   // ---- live connection
@@ -232,10 +249,17 @@ export class BrowserServer {
   }
 
   persist(): void {
-    if (!this.unsaved) return;
-    this.unsaved = false;
-    try { this.storage?.setItem(KEY, JSON.stringify(this.data)); } catch { /* full or blocked: carry on in memory */ }
+    if (!this.unsaved || !this.storage || this.closed) return;
+    try {
+      this.storage.setItem(KEY, JSON.stringify(this.data));
+      this.unsaved = false;
+      this.warn('');
+    } catch { this.warn(NOT_SAVED); } // full or blocked: carry on in memory and try again later
   }
 
-  reset(): void { this.storage?.removeItem(KEY); this.unsaved = false; }
+  /** Forgets everything. Nothing is saved after this, so the page must be loaded again. */
+  reset(): void {
+    this.closed = true;
+    try { this.storage?.removeItem(KEY); } catch { /* blocked: there is nothing saved to remove */ }
+  }
 }
