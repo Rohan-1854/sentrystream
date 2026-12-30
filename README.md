@@ -87,7 +87,7 @@ and which ones still have to be repeated.
 | Four recorded feeds at once, every second frame analysed | 95 frames a second in total, median delay 52 ms, 95th percentile 120 ms |
 | Events service, 8 feeds with 30 made-up objects per frame | 3,031 and 3,983 frames a second in two runs |
 | Naming vehicles (5,170 from the VisDrone test images) | YOLO 82.7%, ResNet18 81.4%, both together 84.6% |
-| Hourly chart query, 300,000 alerts | 2.5 ms, was at least 209 ms ([why](docs/DATABASE.md)) |
+| Hourly chart query, 300,000 made-up alerts | 4.8 ms, was 169 ms (medians of five runs, [why](docs/DATABASE.md)) |
 | Assistant, 17 questions with known answers | 15 answered correctly, about 4 seconds each on the processor. One of those also gave a wrong extra detail. The prompt was improved on these questions, so this is a check, not an accuracy figure |
 
 ## Limits

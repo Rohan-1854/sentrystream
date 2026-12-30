@@ -1,0 +1,273 @@
+Pager usage is off.
+ setseed 
+---------
+ 
+(1 row)
+
+INSERT 0 20
+INSERT 0 300000
+VACUUM
+ jit 
+-----
+ on
+(1 row)
+
+PREPARE
+PREPARE
+JOINED
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3592129.24..3592130.74 rows=600 width=44) (actual time=271.296..271.304 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  HashAggregate  (cost=3592094.06..3592101.56 rows=600 width=44) (actual time=271.250..271.267 rows=72 loops=1)
+         Group Key: h.h, "*VALUES*".column1
+         Batches: 1  Memory Usage: 49kB
+         ->  Nested Loop Left Join  (cost=0.44..3342094.06 rows=33333333 width=48) (actual time=260.219..270.328 rows=3193 loops=1)
+               Join Filter: (i.level = "*VALUES*".column1)
+               Rows Removed by Join Filter: 6386
+               ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=260.171..260.294 rows=72 loops=1)
+                     ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=260.152..260.165 rows=24 loops=1)
+                     ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.003 rows=3 loops=24)
+                           ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.007..0.008 rows=3 loops=1)
+               ->  Index Scan using incidents_recent on incidents i  (cost=0.42..697.35 rows=33333 width=22) (actual time=0.008..0.115 rows=133 loops=72)
+                     Index Cond: ((created_at >= h.h) AND (created_at < (h.h + '01:00:00'::interval)))
+ Planning Time: 0.366 ms
+ JIT:
+   Functions: 18
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 0.792 ms (Deform 0.250 ms), Inlining 107.421 ms, Optimization 79.758 ms, Emission 72.094 ms, Total 260.064 ms
+ Execution Time: 399.949 ms
+(21 rows)
+
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3592129.24..3592130.74 rows=600 width=44) (actual time=172.933..172.939 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  HashAggregate  (cost=3592094.06..3592101.56 rows=600 width=44) (actual time=172.887..172.901 rows=72 loops=1)
+         Group Key: h.h, "*VALUES*".column1
+         Batches: 1  Memory Usage: 49kB
+         ->  Nested Loop Left Join  (cost=0.44..3342094.06 rows=33333333 width=48) (actual time=166.065..172.320 rows=3193 loops=1)
+               Join Filter: (i.level = "*VALUES*".column1)
+               Rows Removed by Join Filter: 6386
+               ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=166.025..166.059 rows=72 loops=1)
+                     ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=166.012..166.017 rows=24 loops=1)
+                     ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.001 rows=3 loops=24)
+                           ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.004..0.006 rows=3 loops=1)
+               ->  Index Scan using incidents_recent on incidents i  (cost=0.42..697.35 rows=33333 width=22) (actual time=0.004..0.072 rows=133 loops=72)
+                     Index Cond: ((created_at >= h.h) AND (created_at < (h.h + '01:00:00'::interval)))
+ Planning Time: 0.008 ms
+ JIT:
+   Functions: 18
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 1.061 ms (Deform 0.392 ms), Inlining 19.289 ms, Optimization 82.707 ms, Emission 63.989 ms, Total 167.045 ms
+ Execution Time: 174.192 ms
+(21 rows)
+
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3592129.24..3592130.74 rows=600 width=44) (actual time=167.275..167.281 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  HashAggregate  (cost=3592094.06..3592101.56 rows=600 width=44) (actual time=167.233..167.246 rows=72 loops=1)
+         Group Key: h.h, "*VALUES*".column1
+         Batches: 1  Memory Usage: 49kB
+         ->  Nested Loop Left Join  (cost=0.44..3342094.06 rows=33333333 width=48) (actual time=160.309..166.661 rows=3193 loops=1)
+               Join Filter: (i.level = "*VALUES*".column1)
+               Rows Removed by Join Filter: 6386
+               ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=160.269..160.304 rows=72 loops=1)
+                     ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=160.258..160.263 rows=24 loops=1)
+                     ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.001 rows=3 loops=24)
+                           ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.003..0.004 rows=3 loops=1)
+               ->  Index Scan using incidents_recent on incidents i  (cost=0.42..697.35 rows=33333 width=22) (actual time=0.004..0.073 rows=133 loops=72)
+                     Index Cond: ((created_at >= h.h) AND (created_at < (h.h + '01:00:00'::interval)))
+ Planning Time: 0.022 ms
+ JIT:
+   Functions: 18
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 1.252 ms (Deform 0.420 ms), Inlining 20.064 ms, Optimization 81.345 ms, Emission 58.851 ms, Total 161.512 ms
+ Execution Time: 168.726 ms
+(21 rows)
+
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3592129.24..3592130.74 rows=600 width=44) (actual time=162.059..162.065 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  HashAggregate  (cost=3592094.06..3592101.56 rows=600 width=44) (actual time=162.018..162.032 rows=72 loops=1)
+         Group Key: h.h, "*VALUES*".column1
+         Batches: 1  Memory Usage: 49kB
+         ->  Nested Loop Left Join  (cost=0.44..3342094.06 rows=33333333 width=48) (actual time=154.927..161.442 rows=3193 loops=1)
+               Join Filter: (i.level = "*VALUES*".column1)
+               Rows Removed by Join Filter: 6386
+               ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=154.868..154.904 rows=72 loops=1)
+                     ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=154.852..154.857 rows=24 loops=1)
+                     ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.001 rows=3 loops=24)
+                           ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.006..0.011 rows=3 loops=1)
+               ->  Index Scan using incidents_recent on incidents i  (cost=0.42..697.35 rows=33333 width=22) (actual time=0.006..0.076 rows=133 loops=72)
+                     Index Cond: ((created_at >= h.h) AND (created_at < (h.h + '01:00:00'::interval)))
+ Planning Time: 0.007 ms
+ JIT:
+   Functions: 18
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 0.769 ms (Deform 0.299 ms), Inlining 17.744 ms, Optimization 81.652 ms, Emission 55.446 ms, Total 155.612 ms
+ Execution Time: 162.986 ms
+(21 rows)
+
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3592129.24..3592130.74 rows=600 width=44) (actual time=148.638..148.643 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  HashAggregate  (cost=3592094.06..3592101.56 rows=600 width=44) (actual time=148.596..148.609 rows=72 loops=1)
+         Group Key: h.h, "*VALUES*".column1
+         Batches: 1  Memory Usage: 49kB
+         ->  Nested Loop Left Join  (cost=0.44..3342094.06 rows=33333333 width=48) (actual time=142.964..148.095 rows=3193 loops=1)
+               Join Filter: (i.level = "*VALUES*".column1)
+               Rows Removed by Join Filter: 6386
+               ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=142.926..142.950 rows=72 loops=1)
+                     ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=142.916..142.919 rows=24 loops=1)
+                     ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.001 rows=3 loops=24)
+                           ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.004..0.005 rows=3 loops=1)
+               ->  Index Scan using incidents_recent on incidents i  (cost=0.42..697.35 rows=33333 width=22) (actual time=0.004..0.059 rows=133 loops=72)
+                     Index Cond: ((created_at >= h.h) AND (created_at < (h.h + '01:00:00'::interval)))
+ Planning Time: 0.007 ms
+ JIT:
+   Functions: 18
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 0.887 ms (Deform 0.299 ms), Inlining 20.265 ms, Optimization 76.235 ms, Emission 46.401 ms, Total 143.787 ms
+ Execution Time: 149.676 ms
+(21 rows)
+
+COUNTED
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=6024.84..6032.34 rows=3000 width=44) (actual time=4.579..4.585 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  Hash Left Join  (cost=5788.29..5851.58 rows=3000 width=44) (actual time=4.522..4.558 rows=72 loops=1)
+         Hash Cond: ((h.h = c.hour) AND ("*VALUES*".column1 = c.level))
+         ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=0.011..0.032 rows=72 loops=1)
+               ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=0.008..0.010 rows=24 loops=1)
+               ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.000 rows=3 loops=24)
+                     ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.001..0.005 rows=3 loops=1)
+         ->  Hash  (cost=5735.70..5735.70 rows=3505 width=18) (actual time=4.503..4.504 rows=72 loops=1)
+               Buckets: 4096  Batches: 1  Memory Usage: 36kB
+               ->  Subquery Scan on c  (cost=5648.07..5735.70 rows=3505 width=18) (actual time=4.390..4.414 rows=72 loops=1)
+                     ->  HashAggregate  (cost=5648.07..5700.65 rows=3505 width=18) (actual time=4.389..4.407 rows=72 loops=1)
+                           Group Key: date_trunc('hour'::text, incidents.created_at, 'Asia/Kolkata'::text), incidents.level
+                           Batches: 1  Memory Usage: 121kB
+                           ->  Bitmap Heap Scan on incidents  (cost=95.59..5621.78 rows=3505 width=14) (actual time=0.774..3.791 rows=3193 loops=1)
+                                 Recheck Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+                                 Heap Blocks: exact=2468
+                                 ->  Bitmap Index Scan on incidents_recent  (cost=0.00..94.72 rows=3505 width=0) (actual time=0.461..0.461 rows=3193 loops=1)
+                                       Index Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+ Planning Time: 0.365 ms
+ Execution Time: 4.636 ms
+(22 rows)
+
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=6024.84..6032.34 rows=3000 width=44) (actual time=4.627..4.633 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  Hash Left Join  (cost=5788.29..5851.58 rows=3000 width=44) (actual time=4.566..4.605 rows=72 loops=1)
+         Hash Cond: ((h.h = c.hour) AND ("*VALUES*".column1 = c.level))
+         ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=0.012..0.035 rows=72 loops=1)
+               ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=0.009..0.012 rows=24 loops=1)
+               ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.000 rows=3 loops=24)
+                     ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.001..0.004 rows=3 loops=1)
+         ->  Hash  (cost=5735.70..5735.70 rows=3505 width=18) (actual time=4.547..4.549 rows=72 loops=1)
+               Buckets: 4096  Batches: 1  Memory Usage: 36kB
+               ->  Subquery Scan on c  (cost=5648.07..5735.70 rows=3505 width=18) (actual time=4.504..4.528 rows=72 loops=1)
+                     ->  HashAggregate  (cost=5648.07..5700.65 rows=3505 width=18) (actual time=4.503..4.521 rows=72 loops=1)
+                           Group Key: date_trunc('hour'::text, incidents.created_at, 'Asia/Kolkata'::text), incidents.level
+                           Batches: 1  Memory Usage: 121kB
+                           ->  Bitmap Heap Scan on incidents  (cost=95.59..5621.78 rows=3505 width=14) (actual time=0.622..3.816 rows=3193 loops=1)
+                                 Recheck Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+                                 Heap Blocks: exact=2468
+                                 ->  Bitmap Index Scan on incidents_recent  (cost=0.00..94.72 rows=3505 width=0) (actual time=0.312..0.312 rows=3193 loops=1)
+                                       Index Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+ Planning Time: 0.005 ms
+ Execution Time: 4.696 ms
+(22 rows)
+
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=6024.84..6032.34 rows=3000 width=44) (actual time=6.164..6.171 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  Hash Left Join  (cost=5788.29..5851.58 rows=3000 width=44) (actual time=6.098..6.139 rows=72 loops=1)
+         Hash Cond: ((h.h = c.hour) AND ("*VALUES*".column1 = c.level))
+         ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=0.029..0.054 rows=72 loops=1)
+               ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=0.025..0.028 rows=24 loops=1)
+               ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.001 rows=3 loops=24)
+                     ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.001..0.006 rows=3 loops=1)
+         ->  Hash  (cost=5735.70..5735.70 rows=3505 width=18) (actual time=6.061..6.062 rows=72 loops=1)
+               Buckets: 4096  Batches: 1  Memory Usage: 36kB
+               ->  Subquery Scan on c  (cost=5648.07..5735.70 rows=3505 width=18) (actual time=6.016..6.039 rows=72 loops=1)
+                     ->  HashAggregate  (cost=5648.07..5700.65 rows=3505 width=18) (actual time=6.014..6.032 rows=72 loops=1)
+                           Group Key: date_trunc('hour'::text, incidents.created_at, 'Asia/Kolkata'::text), incidents.level
+                           Batches: 1  Memory Usage: 121kB
+                           ->  Bitmap Heap Scan on incidents  (cost=95.59..5621.78 rows=3505 width=14) (actual time=0.907..5.114 rows=3193 loops=1)
+                                 Recheck Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+                                 Heap Blocks: exact=2468
+                                 ->  Bitmap Index Scan on incidents_recent  (cost=0.00..94.72 rows=3505 width=0) (actual time=0.473..0.474 rows=3193 loops=1)
+                                       Index Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+ Planning Time: 0.017 ms
+ Execution Time: 6.250 ms
+(22 rows)
+
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=6024.84..6032.34 rows=3000 width=44) (actual time=4.727..4.732 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  Hash Left Join  (cost=5788.29..5851.58 rows=3000 width=44) (actual time=4.659..4.699 rows=72 loops=1)
+         Hash Cond: ((h.h = c.hour) AND ("*VALUES*".column1 = c.level))
+         ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=0.013..0.035 rows=72 loops=1)
+               ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=0.010..0.013 rows=24 loops=1)
+               ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.000 rows=3 loops=24)
+                     ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.001..0.004 rows=3 loops=1)
+         ->  Hash  (cost=5735.70..5735.70 rows=3505 width=18) (actual time=4.639..4.640 rows=72 loops=1)
+               Buckets: 4096  Batches: 1  Memory Usage: 36kB
+               ->  Subquery Scan on c  (cost=5648.07..5735.70 rows=3505 width=18) (actual time=4.597..4.619 rows=72 loops=1)
+                     ->  HashAggregate  (cost=5648.07..5700.65 rows=3505 width=18) (actual time=4.596..4.613 rows=72 loops=1)
+                           Group Key: date_trunc('hour'::text, incidents.created_at, 'Asia/Kolkata'::text), incidents.level
+                           Batches: 1  Memory Usage: 121kB
+                           ->  Bitmap Heap Scan on incidents  (cost=95.59..5621.78 rows=3505 width=14) (actual time=0.707..4.024 rows=3193 loops=1)
+                                 Recheck Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+                                 Heap Blocks: exact=2468
+                                 ->  Bitmap Index Scan on incidents_recent  (cost=0.00..94.72 rows=3505 width=0) (actual time=0.330..0.330 rows=3193 loops=1)
+                                       Index Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+ Planning Time: 0.006 ms
+ Execution Time: 4.796 ms
+(22 rows)
+
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=6024.84..6032.34 rows=3000 width=44) (actual time=4.787..4.793 rows=72 loops=1)
+   Sort Key: h.h, "*VALUES*".column1
+   Sort Method: quicksort  Memory: 27kB
+   ->  Hash Left Join  (cost=5788.29..5851.58 rows=3000 width=44) (actual time=4.724..4.763 rows=72 loops=1)
+         Hash Cond: ((h.h = c.hour) AND ("*VALUES*".column1 = c.level))
+         ->  Nested Loop  (cost=0.02..47.56 rows=3000 width=40) (actual time=0.014..0.036 rows=72 loops=1)
+               ->  Function Scan on generate_series h  (cost=0.02..10.02 rows=1000 width=8) (actual time=0.012..0.014 rows=24 loops=1)
+               ->  Materialize  (cost=0.00..0.05 rows=3 width=32) (actual time=0.000..0.000 rows=3 loops=24)
+                     ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=32) (actual time=0.001..0.004 rows=3 loops=1)
+         ->  Hash  (cost=5735.70..5735.70 rows=3505 width=18) (actual time=4.702..4.703 rows=72 loops=1)
+               Buckets: 4096  Batches: 1  Memory Usage: 36kB
+               ->  Subquery Scan on c  (cost=5648.07..5735.70 rows=3505 width=18) (actual time=4.657..4.681 rows=72 loops=1)
+                     ->  HashAggregate  (cost=5648.07..5700.65 rows=3505 width=18) (actual time=4.656..4.673 rows=72 loops=1)
+                           Group Key: date_trunc('hour'::text, incidents.created_at, 'Asia/Kolkata'::text), incidents.level
+                           Batches: 1  Memory Usage: 121kB
+                           ->  Bitmap Heap Scan on incidents  (cost=95.59..5621.78 rows=3505 width=14) (actual time=0.629..4.095 rows=3193 loops=1)
+                                 Recheck Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+                                 Heap Blocks: exact=2468
+                                 ->  Bitmap Index Scan on incidents_recent  (cost=0.00..94.72 rows=3505 width=0) (actual time=0.294..0.295 rows=3193 loops=1)
+                                       Index Cond: (created_at >= (date_trunc('hour'::text, now(), 'Asia/Kolkata'::text) - '23:00:00'::interval))
+ Planning Time: 0.005 ms
+ Execution Time: 4.867 ms
+(22 rows)
+

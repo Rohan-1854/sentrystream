@@ -23,6 +23,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | Naming 5,170 vehicles: YOLO 82.7%, ResNet18 81.4%, both 84.6% accuracy | [classifiers.json](classifiers.json) |
 | Four recorded feeds at once, every second frame analysed: 95 frames a second in total, median delay 52 ms, 95th percentile 120 ms | [streams.json](streams.json); live model, one run |
 | TensorRT took 16 to 19 ms per frame and PyTorch 31 to 34 ms, whole call at size 1280 | [speed.json](speed.json), medians of two runs, 1.6 to 2.2 times faster. Times varied a lot, with a browser open |
+| Hourly query on 300,000 made-up alerts: median 169 ms with the first version, 4.8 ms now | [raw output](raw/hourly-query.txt), five runs each, scratch database |
 | Assistant: 15 of 17 known questions | [assistant.json](assistant.json); the prompt was tuned on these questions |
 | The drawn clips decode without errors and every saved box is valid (864 frames each) | Checked by Codex with ffprobe and ffmpeg, 30 Dec 2026. File structure only |
 
@@ -33,7 +34,6 @@ These came from runs in earlier sessions. Do not quote them until they are repea
 | Claim | How to repeat |
 |---|---|
 | The same crash test on a real clip gives 30 alerts both ways | `python inference/kill_check.py --clips data --name town-road --zone ...` |
-| Hourly query 209 ms or more, now 2.5 ms | [DATABASE.md](DATABASE.md) has single-run notes, no raw output |
 
 ## Checkpoints compared
 
