@@ -1,0 +1,12 @@
+# Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | Kafka for detections, BullMQ for reports, RabbitMQ for notifications | Kafka keeps order per stream and can replay. BullMQ runs jobs. RabbitMQ handles retries and a failed queue. Kafka could do the last job too; RabbitMQ is partly here to learn it |
+| 2 | Save position, alerts and outgoing messages in one PostgreSQL transaction | A crash cannot leave an alert without its message, or count a frame twice |
+| 3 | The worker saves its position only after Kafka confirms | Frames may be sent twice but never lost; the events service drops repeats |
+| 4 | SQL counts, the language model only words the answer | The small model miscounted and named the wrong busiest zone |
+| 5 | A new copy plays drawn clips from `demo/` (30 Dec) | The real clips are not in Git, so the demo could not run at all. Drawn clips need no licence, download or graphics card |
+| 6 | Keep the old model live until the new one is better on our own clips (30 Dec) | The new one is better on road-camera images, but finds fewer objects in our drone clips |
+| 7 | Unmeasured or unlogged numbers leave the README until measured again (30 Dec) | The TensorRT and PyTorch time comparison had no saved result |
+| 8 | Codex works in its own folder, `E:\sentrystream-review`, on branch `review/codex` | Two tools switching branches in one folder would overwrite each other |
