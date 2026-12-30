@@ -7,7 +7,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | Claim | Evidence |
 |---|---|
 | Python 31 tests pass, ruff clean | `pytest`, `ruff check .`, 30 Dec 2026 |
-| Web 6 and mobile 7 tests pass, types are correct | `npx vitest run`, `npx tsc --noEmit`, 30 Dec 2026 |
+| Web 6 and mobile 13 tests pass, types are correct | `npx vitest run`, `npx tsc --noEmit`, 30 Dec 2026 |
 | All 45 services tests and 6 assistant tests pass on real PostgreSQL, Redis and RabbitMQ, none skipped | `npx vitest run`, 30 Dec 2026 |
 | Kafka resending the end of an old run no longer repeats an alert, for the last 50 runs of a feed | `processor.db.test.ts`: fails on the code at 069a725, passes now |
 | Services and assistant types are correct | `npx tsc --noEmit`, 30 Dec 2026 |
@@ -21,6 +21,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | A retry that returns while the failure is still being saved is not lost, with one worker | `notify.db.test.ts` on real RabbitMQ and `notification-order.test.ts`: both fail on 0719257, pass now. Found by Codex |
 | The PDF summary counts every incident of the period, also above the 5,000 it lists | `reports.db.test.ts`, and a real report on 30 Dec 2026: 12,396 incidents, 12,401 in the database a few seconds later while feeds were running |
 | The saved model scores agree with each other and both model files match the hashes below | `python inference/audit_evidence.py --weights data/weights`. A check of records, not a new measurement |
+| The phone keeps saved answers when a save fails, when one is added during start, and after logout does not bring old ones back | `mobile/src/outbox.test.ts`: all 6 fail on 75d0a36, pass now. Not yet repeated on a real phone |
 | First run on GitHub Actions, revision cd85ee6: all 6 jobs pass (Python, services, assistant, web, mobile, images) | [run](https://github.com/Rohan-1854/sentrystream/actions/runs/52747639655), 30 Dec 2026 |
 | Killing the worker twice gives the same 7 alerts as an undisturbed run | [kill-check.json](kill-check.json), synthetic clip |
 | The same crash test on the recorded road clip `town-road` gives 30 alerts both ways | [kill-check-road.json](kill-check-road.json), 30 Dec 2026. The clip is not in the repository |

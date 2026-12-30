@@ -25,3 +25,4 @@ Owner is who may edit the files. Status: TODO, DOING, REVIEW (done, waiting for 
 | 19 | P0 | A retried notification could be lost when the database was slow | Codex | DONE: checked on real RabbitMQ |
 | 20 | P1 | PDF summary counted only the listed 5,000 incidents | Claude | DONE |
 | 21 | P2 | Model card and evidence check | Codex | DONE: merged |
+| 22 | P0 | Phone queue could lose or repeat an answer in rare cases | Codex | REVIEW: merged and tested, waits for the phone scene |
