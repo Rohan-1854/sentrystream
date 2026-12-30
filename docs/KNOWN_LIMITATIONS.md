@@ -6,14 +6,16 @@
 - By default, detections are saved ones played back. Only `inference/streams.py` and `inference/worker.py` run the model.
 
 **The model**
-- No independent test exists for our own clips. The 21 checked frames started from boxes made by the two models being
-  compared, and many were left unchanged.
+- No independent test exists for our own clips. The 21 checked frames started from boxes made by the live model and by the
+  continued model after 7 epochs, and many were left unchanged. The finished model (epoch 10) did not supply any, so the
+  comparison favours the live one.
 - Validation images also helped pick the best checkpoint, so those scores are slightly optimistic.
 - Small objects are often missed: recall on VisDrone at image size 1280 is 0.42.
 - `van` and `bicycle` are weak classes.
 - ResNet was trained and measured but is not in the live system.
 
 **The system**
+- A vehicle that is lost and found again inside a zone gets a new number, and so a second alert.
 - One machine, one Kafka broker, one PostgreSQL. No failover, and it has never been deployed.
 - Zones are drawn on the picture, so they only fit while the camera holds still.
 - Traffic is plain HTTP. Do not open it to a network you do not trust.

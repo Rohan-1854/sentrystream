@@ -108,11 +108,12 @@ The full list is in [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 ## Tests
 
 ```sh
-pytest                         # vision worker and tracker
-cd services && npm test        # needs DATABASE_URL, REDIS_URL and RABBITMQ_URL, otherwise those tests are skipped
-cd assistant && npm test       # needs DATABASE_URL
-cd web && npm test
-cd mobile && npm test
+pytest                              # vision worker and tracker
+npm --prefix services ci            # once for each folder: services, assistant, web, mobile
+npm --prefix services test          # needs DATABASE_URL, REDIS_URL and RABBITMQ_URL, otherwise those tests are skipped
+npm --prefix assistant test         # needs DATABASE_URL
+npm --prefix web test
+npm --prefix mobile test
 node infra/checks/end-to-end.mjs   # the whole system with the synthetic clips, while it runs
 ```
 
@@ -121,7 +122,8 @@ by hand from the Actions tab.
 
 ## How it was built
 
-Written by Rohan Raj with AI assistance: Claude Code for the implementation and OpenAI Codex as a reviewer. Decisions are in
+Written by Rohan Raj with AI assistance: Claude Code for most of the implementation, and OpenAI Codex for reviews,
+the dashboard redesign and the replay label in the API. Decisions are in
 [DECISIONS.md](DECISIONS.md) and the review conversation is in [chat.md](chat.md).
 
 ## Licence
