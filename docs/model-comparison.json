@@ -1,5 +1,6 @@
 {
- "note": "Image size 960. old = VisDrone only, 60 epochs. new = continued on VisDrone + UVH-26, stopped after 7 of 15 epochs. The best checkpoint was picked on a mix that includes both validation sets.",
+ "note": "Validation at image size 960. old = VisDrone only, 60 epochs. new = continued on VisDrone + UVH-26 for 15 epochs, best checkpoint (epoch 10), picked on a mix that includes both validation sets.",
+ "live_model": "old",
  "validation": {
   "uvh26_330_images": {
    "old": {
@@ -19,6 +20,22 @@
     }
    },
    "new": {
+    "precision": 0.6077,
+    "recall": 0.6454,
+    "map50": 0.65,
+    "map50_95": 0.5095,
+    "model_ms": 9.5,
+    "map50_by_class": {
+     "bicycle": 0.409,
+     "car": 0.885,
+     "van": 0.228,
+     "truck": 0.67,
+     "auto": 0.867,
+     "bus": 0.62,
+     "motor": 0.871
+    }
+   },
+   "new_after_7_epochs": {
     "precision": 0.6536,
     "recall": 0.5839,
     "map50": 0.6233,
@@ -54,6 +71,23 @@
     }
    },
    "new": {
+    "precision": 0.549,
+    "recall": 0.4173,
+    "map50": 0.4244,
+    "map50_95": 0.2627,
+    "model_ms": 8.2,
+    "map50_by_class": {
+     "person": 0.402,
+     "bicycle": 0.14,
+     "car": 0.789,
+     "van": 0.415,
+     "truck": 0.333,
+     "auto": 0.314,
+     "bus": 0.508,
+     "motor": 0.495
+    }
+   },
+   "new_after_7_epochs": {
     "precision": 0.5548,
     "recall": 0.401,
     "map50": 0.4119,
@@ -73,124 +107,124 @@
   }
  },
  "own_clips": {
-  "note": "21 frames, 752 objects, image size 1280. Starting boxes came from these two models and a person corrected them, so this is not an independent benchmark.",
+  "note": "21 frames, image size 1280, confidence 0.3 for the counts, any class name counts as found. Starting boxes came from the old model and the new one after 7 epochs, and a person corrected them. Not an independent benchmark. Frames were read from JPEG, so numbers differ slightly from detections saved from the video.",
   "old": {
-   "map50_common_classes": 0.69,
+   "map50_common_classes": 0.687,
    "by_class": {
     "person": {
      "objects": 33,
-     "ap50": 0.652
+     "ap50": 0.582
     },
     "car": {
      "objects": 329,
-     "ap50": 0.907
+     "ap50": 0.912
     },
     "van": {
      "objects": 38,
-     "ap50": 0.418
+     "ap50": 0.431
     },
     "truck": {
      "objects": 81,
-     "ap50": 0.776
+     "ap50": 0.798
     },
     "auto": {
      "objects": 14,
-     "ap50": 0.565
+     "ap50": 0.569
     },
     "bus": {
      "objects": 15,
-     "ap50": 0.56
+     "ap50": 0.566
     },
     "motor": {
      "objects": 242,
-     "ap50": 0.954
+     "ap50": 0.95
     }
    },
    "clips": {
     "bengaluru-jam": {
      "objects": 152,
-     "found": 141,
-     "wrong": 2
+     "found": 138,
+     "wrong": 5
     },
     "kerala-road": {
      "objects": 195,
-     "found": 173,
-     "wrong": 2
+     "found": 172,
+     "wrong": 3
     },
     "lake-highway": {
      "objects": 73,
-     "found": 66,
-     "wrong": 3
+     "found": 67,
+     "wrong": 4
     },
     "punjab-road": {
      "objects": 168,
-     "found": 163,
-     "wrong": 0
+     "found": 152,
+     "wrong": 2
     },
     "town-road": {
      "objects": 164,
-     "found": 156,
-     "wrong": 2
+     "found": 149,
+     "wrong": 8
     }
    }
   },
   "new": {
-   "map50_common_classes": 0.689,
+   "map50_common_classes": 0.59,
    "by_class": {
     "person": {
      "objects": 33,
-     "ap50": 0.602
+     "ap50": 0.543
     },
     "car": {
      "objects": 329,
-     "ap50": 0.893
+     "ap50": 0.849
     },
     "van": {
      "objects": 38,
-     "ap50": 0.544
+     "ap50": 0.387
     },
     "truck": {
      "objects": 81,
-     "ap50": 0.761
+     "ap50": 0.689
     },
     "auto": {
      "objects": 14,
-     "ap50": 0.631
+     "ap50": 0.273
     },
     "bus": {
      "objects": 15,
-     "ap50": 0.555
+     "ap50": 0.527
     },
     "motor": {
      "objects": 242,
-     "ap50": 0.84
+     "ap50": 0.862
     }
    },
    "clips": {
     "bengaluru-jam": {
      "objects": 152,
      "found": 106,
-     "wrong": 2
+     "wrong": 11
     },
     "kerala-road": {
      "objects": 195,
-     "found": 146,
-     "wrong": 1
+     "found": 144,
+     "wrong": 6
     },
     "lake-highway": {
      "objects": 73,
-     "found": 71,
-     "wrong": 7
+     "found": 68,
+     "wrong": 9
     },
     "punjab-road": {
      "objects": 168,
-     "found": 120,
-     "wrong": 0
+     "found": 122,
+     "wrong": 5
     },
     "town-road": {
      "objects": 164,
-     "found": 116,
-     "wrong": 0
+     "found": 108,
+     "wrong": 6
     }
    }
   }
