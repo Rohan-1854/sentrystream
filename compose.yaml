@@ -88,6 +88,11 @@ services:
     volumes: ["./data/models:/models:ro"]
     depends_on:
       api: { condition: service_healthy }
+    healthcheck: # it listens only after both models are loaded
+      test: ["CMD", "node", "-e", "require('net').connect(3100,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      start_period: 3m
 
   # Stands in for the drones. Stop it to run the real model with inference/streams.py.
   replay:

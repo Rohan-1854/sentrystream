@@ -16,7 +16,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | On a fresh install of the frozen version 5cde8f3 with an empty database: login, roles, new alerts from both feeds, a saved acknowledgement that a repeat does not change, a PDF that names a feed, video, and logout on the server | [output](raw/end-to-end.txt), 12 of 12 |
 | At 1366x768 and 390x768 nothing is cut off sideways, the replay label shows, and logout holds after a reload | Headless Chrome on that copy, 30 Dec 2026 |
 | Boxes sit a median of 4 pixels from the vehicles (95th percentile 8.5) in a 640-pixel picture | 64 samples of the road in `demo-gate`, same browser. A window hidden behind others is slowed by Chrome and shows larger gaps |
-| On Rohan's Android phone in Expo Go: login, live alerts, reconnecting, still logged in after a restart, four acknowledgements kept through a restart, one sent in the same second the phone reconnected and saved once, and logout on the server | [request log](raw/phone-test.txt; the 17:16:15 login was a check from the laptop) and the database, 30 Dec 2026. The first try found a bug: acknowledgements were never sent. Fixed, with a test that fails before |
+| On Rohan's Android phone in Expo Go: login, live alerts, reconnecting, still logged in after a restart, four acknowledgements kept through a restart, one sent in the same second the phone reconnected and saved once, and logout on the server | [request log](raw/phone-test.txt) (the 17:16:15 login was a check from the laptop) and the database, 30 Dec 2026. The first try found a bug: acknowledgements were never sent. Fixed, with a test that fails before |
 | Killing the worker twice gives the same 7 alerts as an undisturbed run | [kill-check.json](kill-check.json), synthetic clip |
 | Events service: 3,031 and 3,983 frames a second in two runs, 8 feeds with 30 objects each | [load-test.json](load-test.json), made-up tracks, one laptop, processing only |
 | mAP50 on 548 VisDrone validation images: 0.302 at size 640, 0.396 at 1280 (mAP50-95: 0.169, 0.231) | [accuracy.json](accuracy.json) |
@@ -27,6 +27,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | Four recorded feeds at once, every second frame analysed: 95 frames a second in total, median delay 52 ms, 95th percentile 120 ms | [streams.json](streams.json); live model, one run |
 | TensorRT took 16 to 19 ms per frame and PyTorch 31 to 34 ms, whole call at size 1280 | [speed.json](speed.json), medians of two runs, 1.6 to 2.2 times faster. Times varied a lot, with a browser open |
 | Hourly query on 300,000 made-up alerts: median 169 ms with the first version, 4.8 ms now | [raw output](raw/hourly-query.txt), five runs each, scratch database |
+| Assistant in Docker through the API: named the right zone and gave 3,656 serious alerts, the same as the database | Two questions by hand, 30 Dec 2026. Answers took 7 to 17 seconds, with the memory nearly full |
 | Assistant: 15 of 17 known questions | [assistant.json](assistant.json); the prompt was tuned on these questions |
 | The drawn clips decode without errors and every saved box is valid (864 frames each) | Checked by Codex with ffprobe and ffmpeg, 30 Dec 2026. File structure only |
 

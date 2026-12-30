@@ -18,6 +18,7 @@
 - A vehicle that is lost and found again inside a zone gets a new number, and so a second alert.
 - The Android app was tried on one phone through Expo Go. There is no installable build, and iPhone was not tried.
 - Short clips repeat, so busy ones raise many alerts: about one a second with our real road clips.
+- The assistant also answers questions that have nothing to do with alerts, and still lists alerts as sources.
 - One machine, one Kafka broker, one PostgreSQL. No failover, and it has never been deployed.
 - Zones are drawn on the picture, so they only fit while the camera holds still.
 - Traffic is plain HTTP. Do not open it to a network you do not trust.
