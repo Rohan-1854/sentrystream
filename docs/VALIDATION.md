@@ -8,7 +8,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 |---|---|
 | Python 19 tests pass, ruff clean | `pytest`, `ruff check .`, 30 Dec 2026 |
 | Web 6 and mobile 7 tests pass, types are correct | `npx vitest run`, `npx tsc --noEmit`, 30 Dec 2026 |
-| All 41 services tests and 6 assistant tests pass on real PostgreSQL, Redis and RabbitMQ, none skipped | `npx vitest run`, 30 Dec 2026 |
+| All 42 services tests and 6 assistant tests pass on real PostgreSQL, Redis and RabbitMQ, none skipped | `npx vitest run`, 30 Dec 2026 |
 | Kafka resending the end of an old run no longer repeats an alert, for the last 50 runs of a feed | `processor.db.test.ts`: fails on the code at 069a725, passes now |
 | Services and assistant types are correct | `npx tsc --noEmit`, 30 Dec 2026 |
 | No password from `.env` and no known key format in Git history | Searched all 20 commits up to 069a725 |
@@ -17,6 +17,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | At 1366x768 and 390x768 nothing is cut off sideways, the replay label shows, and logout holds after a reload | Headless Chrome on that copy, 30 Dec 2026 |
 | Boxes sit a median of 4 pixels from the vehicles (95th percentile 8.5) in a 640-pixel picture | 64 samples of the road in `demo-gate`, same browser. A window hidden behind others is slowed by Chrome and shows larger gaps |
 | On Rohan's Android phone in Expo Go: login, live alerts, reconnecting, still logged in after a restart, four acknowledgements kept through a restart, one sent in the same second the phone reconnected and saved once, and logout on the server | [request log](raw/phone-test.txt) (the 17:16:15 login was a check from the laptop) and the database, 30 Dec 2026. The first try found a bug: acknowledgements were never sent. Fixed, with a test that fails before |
+| A notification asked for twice at the same moment is sent once, with one worker | `notify.db.test.ts`: fails without the fix, passes with it. GitHub Actions found this on 8bb2fda, after it passed on two earlier revisions |
 | First run on GitHub Actions, revision cd85ee6: all 6 jobs pass (Python, services, assistant, web, mobile, images) | [run](https://github.com/Rohan-1854/sentrystream/actions/runs/52747639655), 30 Dec 2026 |
 | Killing the worker twice gives the same 7 alerts as an undisturbed run | [kill-check.json](kill-check.json), synthetic clip |
 | The same crash test on the recorded road clip `town-road` gives 30 alerts both ways | [kill-check-road.json](kill-check-road.json), 30 Dec 2026. The clip is not in the repository |

@@ -20,6 +20,7 @@ export class Notifier {
   private readonly names: { send: string; retry: string; failed: string };
   private readonly retryMs: number;
   private readonly attempts: number;
+  private readonly sending = new Set<number>();
 
   private constructor(
     private readonly pool: Pool,
@@ -68,6 +69,14 @@ export class Notifier {
   private async handle(message: ConsumeMessage, deliver: Deliver): Promise<void> {
     const id = Number(message.content.toString());
     if (!Number.isSafeInteger(id)) return this.publish(this.names.failed, message.content.toString());
+    // A repeat can arrive before the first copy is finished. Dropping it loses nothing: the first is not acknowledged yet.
+    // This covers one worker process, which is how compose runs it.
+    if (this.sending.has(id)) return;
+    this.sending.add(id);
+    try { await this.send(id, deliver); } finally { this.sending.delete(id); }
+  }
+
+  private async send(id: number, deliver: Deliver): Promise<void> {
     // Counted before sending. The lock lasts only for this statement, so a slow address never blocks the database.
     const claimed = await this.pool.query<{ attempts: number }>(
       "UPDATE notifications SET attempts = attempts + 1 WHERE incident_id = $1 AND status = 'waiting' RETURNING attempts", [id]);

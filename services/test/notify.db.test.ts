@@ -48,6 +48,20 @@ describe.skipIf(!ready)('notifications', () => {
     expect(sent).toEqual([id, other]);
   });
 
+  it('sends once when a repeat arrives while the first is still being sent', async () => {
+    const notifier = await Notifier.open(rabbit, pool, options());
+    const id = await incident();
+    const sent: number[] = [];
+    await notifier.request(id); await notifier.request(id); // two messages are waiting before the worker starts
+    await notifier.start(async (x) => { sent.push(x.incidentId); await new Promise((r) => setTimeout(r, 300)); });
+    await until(id, 'sent');
+    const other = await incident();
+    await notifier.request(other);
+    await until(other, 'sent');
+    expect(sent).toEqual([id, other]);
+    expect((await row(id)).attempts).toBe(1);
+  });
+
   it('tries again after a failure', async () => {
     const notifier = await Notifier.open(rabbit, pool, options());
     const id = await incident();
