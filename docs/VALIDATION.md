@@ -14,7 +14,7 @@ Laptop: Windows 11, NVIDIA RTX 3050 (4 GB). **Verified** means a saved result or
 | No password from `.env` and no known key format in Git history | Searched all 20 commits up to 069a725 |
 | mAP50 on 548 VisDrone validation images: 0.302 at size 640, 0.396 at 1280 (mAP50-95: 0.169, 0.231) | [accuracy.json](accuracy.json) |
 | Continued training on VisDrone and UVH-26, 15 epochs: mAP50 on 330 UVH-26 road-camera images 0.145 to 0.650, on VisDrone 0.393 to 0.424 (merged classes, size 960) | [model-comparison.json](model-comparison.json). These images also helped choose the checkpoint, so the scores are slightly optimistic |
-| On our own 21 frames the continued model is worse: 0.590 mAP50, against 0.687, on classes with 10 or more objects | [model-comparison.json](model-comparison.json). Not independent: starting boxes came from the old model and an earlier version of the new one, which favours those two |
+| On these 21 JPEG frames from our own clips, common-class mAP50 was 0.590 for epoch 10 and 0.687 for the old model | [model-comparison.json](model-comparison.json). The labels may favour the old model, so this cannot show which one generalizes better |
 | Of 752 objects in those frames, the continued model overlaps 548 and the old one 678 | Same file. Counts any class name as a match, at confidence 0.3 and overlap 0.5, so this is not AP and not accuracy |
 | Naming 5,170 vehicles: YOLO 82.7%, ResNet18 81.4%, both 84.6% accuracy | [classifiers.json](classifiers.json) |
 | Four recorded feeds at once, every second frame analysed: 95 frames a second in total, median delay 52 ms, 95th percentile 120 ms | [streams.json](streams.json); live model, one run |

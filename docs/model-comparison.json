@@ -107,7 +107,7 @@
   }
  },
  "own_clips": {
-  "note": "21 frames, image size 1280, confidence 0.3 for the counts, any class name counts as found. Starting boxes came from the old model and the new one after 7 epochs, and a person corrected them. Not an independent benchmark. Frames were read from JPEG, so numbers differ slightly from detections saved from the video.",
+  "note": "21 frames, image size 1280, confidence 0.3 for the counts, any class name counts as found. Starting boxes came from the old model and the new one after 7 epochs, and a person corrected them. Not an independent benchmark. Frames were read from JPEG, so numbers differ slightly from detections saved from the video. The labels may favor the old and epoch-7 models over the selected epoch-10 checkpoint. These scores cannot establish which model generalizes better.",
   "old": {
    "map50_common_classes": 0.687,
    "by_class": {
